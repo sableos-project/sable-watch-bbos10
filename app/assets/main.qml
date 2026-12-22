@@ -92,8 +92,7 @@ TabbedPane {
                         multiline: true
                         text: "1. On the watch, open Sable Watch and allow Bluetooth.\n" +
                               "2. Tap Make discoverable on the watch.\n" +
-                              "3. Here, pair it in Settings, Bluetooth.\n" +
-                              "4. Tap Connect below."
+                              "3. Tap Connect below and confirm the code on both."
                     }
                     Label {
                         text: "Watch address (only if you have several watches)"

@@ -16,6 +16,8 @@ const int kTickMs = 15000;
 // bt_gatt_connect_service() itself tries for up to 60 s (30 s fast, 30 s slow).
 const int kConnectTimeoutMs = 40000;
 const int kRetryMs = 200;
+const int kLibraryStartMs = 1500;
+const int kFailuresBeforeReset = 2;
 const int kMaxDiscoverAttempts = 25;
 const int kMaxQueuedChunks = 2000;
 
@@ -50,6 +52,7 @@ BleLink::BleLink(QObject* parent)
       m_state(Off),
       m_libraryReady(false),
       m_scanFilterSet(false),
+      m_scanFailures(0),
       m_instance(-1),
       m_mtu(23),
       m_discoverAttempts(0),
@@ -125,19 +128,44 @@ void BleLink::onTick() {
 }
 
 void BleLink::scan() {
-  m_state = Scanning;
+  if (m_state != Scanning || m_scanFilterSet) return;
   if (!bt_ldev_get_power()) {
     emit detail("Bluetooth is off on this phone");
     return;
   }
-  if (!initLibrary()) return;
-  bt_le_set_scan_params(0x0140, 0x0050, BT_LE_ADVERT_SCAN_PASSIVE);  // 50 ms of every 200 ms
+  if (!m_libraryReady) {
+    // Seen on a Leap: a scan asked for right after bt_le_init() fails with
+    // EBADF, and every later one with EBUSY.
+    if (initLibrary()) QTimer::singleShot(kLibraryStartMs, this, SLOT(scan()));
+    return;
+  }
+  // 50 ms of every 200 ms.
+  if (bt_le_set_scan_params(0x0140, 0x0050, BT_LE_ADVERT_SCAN_PASSIVE) != 0) {
+    qWarning() << "Bluetooth LE scan settings refused:" << errnoText(errno);
+  }
   if (bt_le_add_scan_device(BT_LE_BDADDR_ANY, 0) != 0) {
     emit detail("Bluetooth LE scan failed: " + errnoText(errno));
+    resetScan();
     return;
   }
   m_scanFilterSet = true;
+  m_scanFailures = 0;
   emit detail("Looking for the watch over Bluetooth LE");
+}
+
+// The system may still hold a scan that this app no longer knows about, and
+// then refuses a new one. Withdraw it; if that does not help, close the
+// library's connection to the system, which starts again on the next tick.
+void BleLink::resetScan() {
+  if (bt_le_remove_scan_device(BT_LE_BDADDR_ANY) != 0) {
+    qWarning() << "Bluetooth LE scan could not be withdrawn:" << errnoText(errno);
+  }
+  if (++m_scanFailures < kFailuresBeforeReset) return;
+  m_scanFailures = 0;
+  qWarning() << "restarting the Bluetooth LE library";
+  bt_gatt_deinit();
+  bt_le_deinit();
+  m_libraryReady = false;
 }
 
 void BleLink::stopScan() {
