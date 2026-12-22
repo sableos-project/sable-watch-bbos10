@@ -48,7 +48,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     // Wear OS Compose
-    implementation("androidx.wear.compose:compose-material3:1.0.0-alpha29")
+    implementation("androidx.wear.compose:compose-material3:1.8.0-beta01")
     implementation("androidx.wear.compose:compose-foundation:1.4.0")
 
     // Wear OS Health Services
