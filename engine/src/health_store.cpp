@@ -185,7 +185,7 @@ bool HealthStore::getLatest(sable_health_latest_t& out) const {
             COALESCE(hr.heart_rate_bpm, 0),
             COALESCE(hr.timestamp_sec, 0),
             COALESCE((SELECT watch_battery_pct FROM health_samples WHERE watch_battery_pct >= 0 ORDER BY timestamp_sec DESC LIMIT 1), -1),
-            COALESCE((SELECT charging FROM health_samples ORDER BY timestamp_sec DESC LIMIT 1), -1)
+            COALESCE((SELECT charging FROM health_samples WHERE charging >= 0 ORDER BY timestamp_sec DESC LIMIT 1), -1)
         FROM (SELECT 1) LEFT JOIN (
             SELECT heart_rate_bpm, timestamp_sec FROM health_samples
             WHERE timestamp_sec >= ?1 AND heart_rate_bpm > 0 ORDER BY timestamp_sec DESC LIMIT 1

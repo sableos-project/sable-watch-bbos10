@@ -6,9 +6,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
 ### Added
 
 - Screenshots in the README and the user guide.
+
+### Fixed
+
+- Heart rate: the watch sent only the newest reading of each batch, with the
+  time it was sent, and dropped late ones. It now sends one a minute with the
+  time it was measured, and keeps a day of them while the phone is out of
+  range. This makes lowest, average and highest more accurate.
+- The titles of the Watch and Settings tabs look like those of Today and Trends.
+- "Met on 0 of 1 days" now says "1 day".
 
 ## [1.0.0] - 2026-12-22
 

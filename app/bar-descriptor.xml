@@ -2,8 +2,8 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>io.github.aimindseye.sablewatch</id>
     <name>Sable Watch</name>
-    <versionNumber>1.0.0</versionNumber>
-    <buildId>1</buildId>
+    <versionNumber>1.0.1</versionNumber>
+    <buildId>2</buildId>
     <description>Connects a Wear OS watch to a BlackBerry 10 phone</description>
     <author>aimindseye</author>
 

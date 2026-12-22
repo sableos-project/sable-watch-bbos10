@@ -136,7 +136,9 @@ QString HealthModel::trendGoal() const {
     if (day->has_data && day->steps >= m_goal) ++met;
   }
   if (days == 0) return tr("No readings yet");
-  return tr("Dashed line: your goal. Met on %1 of %2 days").arg(m_locale.toString(met), m_locale.toString(days));
+  const QString text = days == 1 ? tr("Dashed line: your goal. Met on %1 of %2 day")
+                                 : tr("Dashed line: your goal. Met on %1 of %2 days");
+  return text.arg(m_locale.toString(met), m_locale.toString(days));
 }
 
 QString HealthModel::trendHeart() const {

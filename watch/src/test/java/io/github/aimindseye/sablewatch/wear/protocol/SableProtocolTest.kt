@@ -1,5 +1,6 @@
 package io.github.aimindseye.sablewatch.wear.protocol
 
+import io.github.aimindseye.sablewatch.wear.health.HeartRateLog
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -69,12 +70,14 @@ class SableProtocolTest {
 
     @Test
     fun writesTheKeysTheEngineReads() {
-        val sample = Messages.HealthSample(1766380000, 4520, 74, 88, true, 3210, 1480, 7)
-        assertSameJson(vector("health").payload, Messages.healthBatch(sample))
-        val unknown = Messages.HealthSample(1766380000, null, null, 88, false, null, null, null)
+        val sample = Messages.HealthSample(1766380000, 4520, 88, true, 3210, 1480, 7)
+        assertSameJson(vector("health").payload, Messages.healthTotals(sample))
+        val heartRates = listOf(HeartRateLog.Entry(1766379400, 71), HeartRateLog.Entry(1766379940, 74))
+        assertSameJson(vector("heart_rates").payload, Messages.heartRates(heartRates))
+        val unknown = Messages.HealthSample(1766380000, null, 88, false, null, null, null)
         assertSameJson(
-            """[{"ts":1766380000,"steps":0,"hr":0,"sleep":0,"bat":88,"chg":0}]""".toByteArray(),
-            Messages.healthBatch(unknown),
+            """[{"ts":1766380000,"steps":0,"sleep":0,"bat":88,"chg":0}]""".toByteArray(),
+            Messages.healthTotals(unknown),
         )
         val reply = Messages.quickReply("sys.pim.messages", "Alice", "On my way")
         assertSameJson(vector("quick_reply").payload, reply)

@@ -28,7 +28,7 @@ Developed for a rooted BlackBerry Leap and a Galaxy Watch 7.
   <img src="docs/screenshots/active-frame.png" width="170" alt="Active Frame on the home screen">
 </p>
 
-## What it does (1.0.0)
+## What it does (1.0.1)
 
 - Connects over Bluetooth, Bluetooth LE or Wi-Fi, whichever is available, and
   reconnects by itself.
@@ -64,7 +64,7 @@ blackberry-deploy -installApp -device <ip> -password <pw> SableWatch-<version>.b
 adb install SableWatchWear-<version>.apk   # with wireless debugging on
 ```
 
-Uninstall a 0.2 build or any other test build from both devices first: they
+An update installs over version 1.0.0 and keeps the readings. Uninstall a 0.2 build or any other test build from both devices first: they
 have other signatures. This also removes the readings saved on the phone.
 How packages are signed: [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
 

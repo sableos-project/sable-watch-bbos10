@@ -1,7 +1,7 @@
 import bb.cascades 1.3
 
 Page {
-    titleBar: TitleBar { title: qsTr("Settings") }
+    titleBar: StatusTitleBar { pageTitle: qsTr("Settings"); showStatus: false }
 
     ScrollView {
         Container {

@@ -35,4 +35,4 @@ These cannot be tested without both devices. Each could change the design:
 - Sleep, which needs Samsung or Health Connect data rather than passive
   monitoring.
 - Resend what was lost while disconnected. Health totals recover by
-  themselves; heart rates and alerts do not.
+  themselves; alerts do not.

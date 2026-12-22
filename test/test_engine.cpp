@@ -88,7 +88,7 @@ void open(Context& ctx) {
 }
 
 void testVectorsDecode(const std::map<std::string, Vector>& vectors) {
-  CHECK(vectors.size() == 5);
+  CHECK(vectors.size() == 6);
   const sable_transport_t links[] = {SABLE_TRANSPORT_BLE, SABLE_TRANSPORT_SPP, SABLE_TRANSPORT_WIFI};
   for (sable_transport_t via : links) {
     Context ctx;
@@ -213,9 +213,18 @@ void testHealth(const std::map<std::string, Vector>& vectors) {
   open(ctx);
   const Bytes& frame = vectors.at("health").frame;
   sable_engine_feed_rx(ctx.engine, SABLE_TRANSPORT_WIFI, frame.data(), frame.size());
+  const Bytes& heart_rates = vectors.at("heart_rates").frame;
+  sable_engine_feed_rx(ctx.engine, SABLE_TRANSPORT_WIFI, heart_rates.data(), heart_rates.size());
   char* json = sable_engine_export_health_json(ctx.engine, 10);
   CHECK(json != nullptr);
-  CHECK(vectors.at("health").payload == json);
+  // Newest first. What the watch did not send stays unknown.
+  CHECK(std::string(json) ==
+        "[{\"ts\":1766380000,\"steps\":4520,\"hr\":0,\"sleep\":0,\"bat\":88,\"dist\":3210,\"cal\":1480,\"floors\":7,"
+        "\"chg\":1},"
+        "{\"ts\":1766379940,\"steps\":0,\"hr\":74,\"sleep\":0,\"bat\":-1,\"dist\":-1,\"cal\":-1,\"floors\":-1,\"chg\":-"
+        "1},"
+        "{\"ts\":1766379400,\"steps\":0,\"hr\":71,\"sleep\":0,\"bat\":-1,\"dist\":-1,\"cal\":-1,\"floors\":-1,\"chg\":-"
+        "1}]");
   sable_free_string(json);
 
   sable_health_latest_t latest;
@@ -286,9 +295,19 @@ void testDays() {
   CHECK(days[6].calories_kcal == -1);  // not reported today
   CHECK(days[6].hr_min == 58 && days[6].hr_avg == 90 && days[6].hr_max == 121);
 
+  // A heart rate newer than the totals says nothing about charging.
+  feedHealth(ctx.engine, sampleAt(today + 3, "\"hr\":80"));
   CHECK(sable_engine_get_latest(ctx.engine, &latest));
-  CHECK(latest.timestamp_sec == today + 2);
-  CHECK(latest.heart_rate_bpm == 121 && latest.heart_rate_sec == today + 1);
+  CHECK(latest.watch_charging == 0 && latest.heart_rate_bpm == 80);
+  // One that arrives late counts for its own day.
+  feedHealth(ctx.engine, sampleAt(yesterday + 60, "\"hr\":140"));
+  CHECK(sable_engine_get_latest(ctx.engine, &latest));
+  CHECK(latest.heart_rate_bpm == 80);
+  CHECK(sable_engine_get_days(ctx.engine, days, 7));
+  CHECK(days[5].hr_max == 140 && days[5].steps == 9000);
+  CHECK(days[6].hr_max == 121);
+  CHECK(latest.timestamp_sec == today + 3);
+  CHECK(latest.heart_rate_bpm == 80 && latest.heart_rate_sec == today + 3);
   CHECK(latest.watch_battery_pct == 50 && latest.watch_charging == 0);
   sable_engine_destroy(ctx.engine);
 }

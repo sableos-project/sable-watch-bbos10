@@ -35,7 +35,9 @@ tampering.
 `dist` (metres), `cal` (kilocalories) and `floors` are totals since midnight on
 the watch. `chg` is 1 while the watch charges, otherwise 0.
 
-A heart rate is sent once; `hr` is 0 when there is no new one. `dist`, `cal`,
+The watch sends the totals as one entry, and heart rates as entries with only
+`ts` (when it was measured) and `hr`, one a minute at most. 1.0.0 and older put
+`hr` in the entry with the totals, 0 if there was none. `dist`, `cal`,
 `floors` and `chg` were added in 1.0.0. They are left out when the watch does
 not know them, and either side may be older than the other.
 

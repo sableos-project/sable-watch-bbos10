@@ -13,10 +13,10 @@ import androidx.health.services.client.data.DeltaDataType
 import androidx.health.services.client.data.IntervalDataPoint
 import androidx.health.services.client.data.PassiveListenerConfig
 import io.github.aimindseye.sablewatch.wear.Permissions
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.math.roundToInt
 
 /**
  * Activity totals and heart rate from Health Services, which batches them so
@@ -29,7 +29,6 @@ class HealthCollector(private val context: Context, private val onChange: () -> 
         val distanceMetres: Int?,
         val calories: Int?,
         val floors: Int?,
-        val heartRate: Int?,
     )
 
     private val steps = DailyTotal()
@@ -37,8 +36,7 @@ class HealthCollector(private val context: Context, private val onChange: () -> 
     private val calories = DailyTotal()
     private val floors = DailyTotal()
 
-    private var heartRate = 0
-    private var heartRateAt = Instant.EPOCH
+    val heartRates = HeartRateLog()
 
     private val client = HealthServices.getClient(context).passiveMonitoringClient
 
@@ -49,9 +47,10 @@ class HealthCollector(private val context: Context, private val onChange: () -> 
             record(dataPoints, DataType.DISTANCE_DAILY, distance, boot)
             record(dataPoints, DataType.CALORIES_DAILY, calories, boot)
             record(dataPoints, DataType.FLOORS_DAILY, floors, boot)
-            dataPoints.getData(DataType.HEART_RATE_BPM).lastOrNull { it.value > 0 }?.let {
-                heartRate = it.value.toInt()
-                heartRateAt = it.getTimeInstant(boot)
+            val now = Instant.now().epochSecond
+            for (point in dataPoints.getData(DataType.HEART_RATE_BPM)) {
+                // The two clocks may differ by a moment: nothing is from the future.
+                heartRates.add(minOf(point.getTimeInstant(boot).epochSecond, now), point.value.roundToInt())
             }
             onChange()
         }
@@ -73,19 +72,12 @@ class HealthCollector(private val context: Context, private val onChange: () -> 
 
     fun reading(): Reading {
         val today = LocalDate.now()
-        val fresh = Duration.between(heartRateAt, Instant.now()) < HEART_RATE_MAX_AGE
         return Reading(
             steps = steps.on(today),
             distanceMetres = distance.on(today),
             calories = calories.on(today),
             floors = floors.on(today),
-            heartRate = heartRate.takeIf { fresh },
         )
-    }
-
-    /** Call when a reading reached the phone, so one measurement counts once. */
-    fun heartRateSent() {
-        heartRateAt = Instant.EPOCH
     }
 
     /** Safe to call again after the user grants another permission. */
@@ -124,8 +116,5 @@ class HealthCollector(private val context: Context, private val onChange: () -> 
 
     private companion object {
         const val TAG = "SableHealth"
-
-        // Longer than the time between two reports.
-        val HEART_RATE_MAX_AGE: Duration = Duration.ofMinutes(10)
     }
 }
