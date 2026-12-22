@@ -14,8 +14,8 @@ cloud account. The watch stays paired with its Android phone at the same time.
 Developed for a rooted BlackBerry Leap and a Galaxy Watch 7.
 
 > [!WARNING]
-> **Early development.** Wi-Fi works between a Leap and a Galaxy Watch 7.
-> Bluetooth and Bluetooth LE are not yet confirmed on real hardware. See [what still needs proving](docs/roadmap.md).
+> **Early development.** Bluetooth and Wi-Fi work between a Leap and a
+> Galaxy Watch 7. Bluetooth LE is not yet confirmed on real hardware. See [what still needs proving](docs/roadmap.md).
 
 ## What it does (0.2.1)
 

@@ -8,8 +8,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [0.2.1] - 2026-12-22
 
-Wi-Fi is confirmed between a Leap and a Galaxy Watch 7: alerts, steps and
-battery. The watch app is unchanged and stays at 0.2.0.
+Confirmed between a Leap and a Galaxy Watch 7: pairing, alerts over Bluetooth,
+and alerts, steps and battery over Wi-Fi. The watch app is unchanged and stays at 0.2.0.
 
 ### Added
 
