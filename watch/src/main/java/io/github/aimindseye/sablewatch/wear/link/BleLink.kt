@@ -196,15 +196,16 @@ class BleLink(
     private fun peer(device: BluetoothDevice) = peers.getOrPut(device.address) { Peer(device) }
 
     fun send(frame: ByteArray): Boolean = synchronized(peers) {
-        val ready = peers.values.filter { it.subscribed }
-        for (peer in ready) {
+        var queued = false
+        for (peer in peers.values.filter { it.subscribed }) {
             val chunks = SableProtocol.chunkForBle(frame, peer.mtu)
             // Whole frames only: half a frame would corrupt the next one.
             if (peer.outbox.size + chunks.size > MAX_QUEUED_CHUNKS) continue
             peer.outbox.addAll(chunks)
+            queued = true
             sendNext(peer)
         }
-        ready.isNotEmpty()
+        queued
     }
 
     private fun sendNext(peer: Peer) {

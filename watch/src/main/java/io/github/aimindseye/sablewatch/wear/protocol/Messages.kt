@@ -1,5 +1,6 @@
 package io.github.aimindseye.sablewatch.wear.protocol
 
+import io.github.aimindseye.sablewatch.wear.health.HeartRateLog
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -13,7 +14,6 @@ object Messages {
     data class HealthSample(
         val timestampSec: Long,
         val steps: Int?,
-        val heartRate: Int?,
         val batteryPct: Int,
         val charging: Boolean,
         val distanceMetres: Int?,
@@ -21,12 +21,18 @@ object Messages {
         val floors: Int?,
     )
 
-    fun healthBatch(sample: HealthSample): ByteArray =
+    /** Heart rates carry the time they were measured, so they are entries of their own. */
+    fun heartRates(entries: List<HeartRateLog.Entry>): ByteArray {
+        val batch = JSONArray()
+        entries.forEach { batch.put(JSONObject().put("ts", it.timestampSec).put("hr", it.bpm)) }
+        return batch.toString().toByteArray()
+    }
+
+    fun healthTotals(sample: HealthSample): ByteArray =
         JSONArray().put(
             JSONObject()
                 .put("ts", sample.timestampSec)
                 .put("steps", sample.steps ?: 0)
-                .put("hr", sample.heartRate ?: 0)
                 .put("sleep", 0) // not available from passive monitoring yet
                 .put("bat", sample.batteryPct)
                 // put() drops a key whose value is null.

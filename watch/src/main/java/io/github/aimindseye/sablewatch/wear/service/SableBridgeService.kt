@@ -165,14 +165,18 @@ class SableBridgeService : LifecycleService() {
         val sample = Messages.HealthSample(
             timestampSec = System.currentTimeMillis() / 1000,
             steps = reading.steps,
-            heartRate = reading.heartRate,
             batteryPct = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
             charging = battery.isCharging,
             distanceMetres = reading.distanceMetres,
             calories = reading.calories,
             floors = reading.floors,
         )
-        if (send(MsgType.HEALTH_BATCH, Messages.healthBatch(sample))) health.heartRateSent()
+        if (!send(MsgType.HEALTH_BATCH, Messages.healthTotals(sample))) return
+        do {
+            val heartRates = health.heartRates.next()
+            val sent = heartRates.isNotEmpty() && send(MsgType.HEALTH_BATCH, Messages.heartRates(heartRates))
+            if (sent) health.heartRates.remove(heartRates)
+        } while (sent)
     }
 
     /** Uses the best link that is up; the same order as the phone's engine. */

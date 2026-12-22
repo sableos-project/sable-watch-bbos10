@@ -50,8 +50,10 @@ day; a day without a bar has no readings.
 </table>
 
 - The phone only knows what the watch sent while they were connected. Today's
-  totals catch up at the next connection. Heart rates measured in between do
-  not, so lowest, average and highest cover only what arrived.
+  totals catch up at the next connection, and so do the heart rates of the
+  last 24 hours. Restarting the watch loses those not sent yet.
+- The watch decides how often it measures. For more heart rates, choose
+  continuous measuring in the watch's own health settings.
 - `--` means that the watch did not report the figure. For all of them, allow
   the sensors in the watch app.
 - Calories include what the body uses at rest.
