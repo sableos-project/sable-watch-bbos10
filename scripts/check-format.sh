@@ -12,7 +12,7 @@ if ! "$CF" --version | grep -q 'version 21\.'; then
 fi
 mapfile -t FILES < <(git ls-files 'engine/*.c' 'engine/*.cpp' 'engine/*.h' 'engine/*.hpp' 'test/*.cpp' \
   'app/src/*.cpp' 'app/src/*.hpp')
-if [ "${1:-}" = "--fix" ]; then
+if [[ "${1:-}" = "--fix" ]]; then
   "$CF" -i "${FILES[@]}"
 else
   "$CF" --dry-run --Werror "${FILES[@]}"

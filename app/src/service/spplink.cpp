@@ -6,6 +6,7 @@
 #include <unistd.h>
 
 #include <QDebug>
+#include <QSettings>
 #include <cstring>
 
 #include "sable_engine.h"
@@ -33,6 +34,17 @@ QString findWatch(int list, const QString& wanted) {
   }
   bt_rdev_free_array(devices);
   return found;
+}
+
+// For the app to show.
+void saveName(QByteArray address) {
+  bt_remote_device_t* device = bt_rdev_get_device(address.data());
+  if (!device) return;
+  char name[128] = "";
+  if (bt_rdev_get_friendly_name(device, name, sizeof(name)) == 0 && name[0] != '\0') {
+    QSettings("aimindseye", "SableWatch").setValue("watch/name", QString::fromUtf8(name));
+  }
+  bt_rdev_free(device);
 }
 }  // namespace
 
@@ -142,12 +154,13 @@ void SppLink::run() {
         address = pairWatch(wanted);
         emit pairing(false);
       } else if (address.isEmpty()) {
-        emit detail("The watch is not paired. Tap Connect under Setup");
+        emit detail("The watch is not paired. Tap Connect on the Watch tab");
       }
       if (!address.isEmpty()) {
         QByteArray addr = address.toAscii();
         QByteArray uuid(SABLE_SPP_SERVICE_UUID);
         fd = bt_spp_open(addr.data(), uuid.data(), false);
+        if (fd >= 0) saveName(addr);
         if (fd < 0) emit detail(QString("Bluetooth Classic to %1: %2").arg(address).arg(errnoText(errno)));
       }
     }

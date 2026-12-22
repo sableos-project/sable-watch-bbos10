@@ -20,14 +20,14 @@ KEYSTORE="${2:?usage: sign-bar.sh <bar> <author.p12> [bbidtoken.csk]}"
 TOKEN="${3:-}"
 : "${BB10_STOREPASS:?set BB10_STOREPASS to the keystore password}"
 IMAGE="${BBNDK_IMAGE:-novelprofessor/bbndk@sha256:c1c619539c050eae5895eccb6ed5fb3c40a808663402edada44bf1370018727e}"
-if [ -n "$TOKEN" ]; then KEYS="${BB10_SIGN_KEYS:-RDK AUTHOR}"; else KEYS="${BB10_SIGN_KEYS:-AUTHOR}"; fi
+if [[ -n "$TOKEN" ]]; then KEYS="${BB10_SIGN_KEYS:-RDK AUTHOR}"; else KEYS="${BB10_SIGN_KEYS:-AUTHOR}"; fi
 OUT="${BAR%.bar}-signed.bar"
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 cp "$BAR" "$STAGE/app.bar"
 cp "$KEYSTORE" "$STAGE/author.p12"
-[ -n "$TOKEN" ] && cp "$TOKEN" "$STAGE/bbidtoken.csk"
+[[ -n "$TOKEN" ]] && cp "$TOKEN" "$STAGE/bbidtoken.csk"
 
 tar -C "$STAGE" -cf - . | docker run --rm -i --platform linux/amd64 \
   -e BB10_STOREPASS -e KEYS="$KEYS" "$IMAGE" bash -c '
@@ -37,7 +37,7 @@ tar -C "$STAGE" -cf - . | docker run --rm -i --platform linux/amd64 \
     set -u
     umask 077 && mkdir -p /tmp/s && cd /tmp/s && tar xf -
     args=(-keystore author.p12 -storepass "$BB10_STOREPASS")
-    [ -f bbidtoken.csk ] && args=(-bbidtoken bbidtoken.csk "${args[@]}")
+    [[ -f bbidtoken.csk ]] && args=(-bbidtoken bbidtoken.csk "${args[@]}")
     # shellcheck disable=SC2086 # KEYS is a word list of signature names
     blackberry-signer "${args[@]}" app.bar $KEYS >&2
     blackberry-signer -verify -verbose app.bar >&2

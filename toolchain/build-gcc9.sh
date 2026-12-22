@@ -39,27 +39,27 @@ mkdir -p "${SRC_DIR}"
 cd "${SRC_DIR}"
 
 # --- sources -----------------------------------------------------------------
-[ -d "${PATCH_DIR}" ] || git clone --depth 1 https://github.com/extrowerk/bb10-gcc9 "${PATCH_DIR}"
-[ -d gcc-9.3.0 ] || git clone --depth 1 --branch releases/gcc-9.3.0 https://github.com/gcc-mirror/gcc gcc-9.3.0
+[[ -d "${PATCH_DIR}" ]] || git clone --depth 1 https://github.com/extrowerk/bb10-gcc9 "${PATCH_DIR}"
+[[ -d gcc-9.3.0 ]] || git clone --depth 1 --branch releases/gcc-9.3.0 https://github.com/gcc-mirror/gcc gcc-9.3.0
 BINUTILS_SRC=""
 for d in binutils-2.35*/; do
-  [ -d "$d" ] && BINUTILS_SRC="${d%/}" && break
+  [[ -d "$d" ]] && BINUTILS_SRC="${d%/}" && break
 done
-if [ -z "${BINUTILS_SRC}" ]; then
-  wget -q https://ftp.gnu.org/gnu/binutils/binutils-2.35.tar.gz
+if [[ -z "${BINUTILS_SRC}" ]]; then
+  wget -q --max-redirect=0 https://ftp.gnu.org/gnu/binutils/binutils-2.35.tar.gz
   tar xzf binutils-2.35.tar.gz
   BINUTILS_SRC=binutils-2.35
 fi
 
 # --- patches (idempotent via marker files) -------------------------------------
-if [ ! -f "${BINUTILS_SRC}/.bb10-patched" ]; then
+if [[ ! -f "${BINUTILS_SRC}/.bb10-patched" ]]; then
   tar xzf "${PATCH_DIR}/binutils-2.35.patch.tar.gz"
   patch -p1 -d "${BINUTILS_SRC}" < binutils-2.35.patch
   (cd "${BINUTILS_SRC}/bfd" && autoreconf -f)
   (cd "${BINUTILS_SRC}/opcodes" && autoreconf -f)
   touch "${BINUTILS_SRC}/.bb10-patched"
 fi
-if [ ! -f gcc-9.3.0/.bb10-patched ]; then
+if [[ ! -f gcc-9.3.0/.bb10-patched ]]; then
   tar xzf "${PATCH_DIR}/gcc-9.3.0.patch.tar.gz"
   patch -p1 -d gcc-9.3.0 < gcc-9.3.0.patch
   (cd gcc-9.3.0/libstdc++-v3/config/os && rm -rf newlib && ln -s qnx/qnx7 newlib)
@@ -68,7 +68,7 @@ if [ ! -f gcc-9.3.0/.bb10-patched ]; then
 fi
 
 # --- sysroot from the NDK (headers patched, old gcc runtime moved aside) -------
-if [ ! -f "${QNX_TARGET}/.bb10-prepped" ]; then
+if [[ ! -f "${QNX_TARGET}/.bb10-prepped" ]]; then
   mkdir -p "${QNX_TARGET}"
   cp -r "${BBNDK_TARGET}/usr/include" "${QNX_TARGET}/include"
   (cd "${QNX_TARGET}" && mv include/c++ include/libstdc++ \
@@ -97,7 +97,7 @@ COMMON_CONF=(
   --with-newlib)
 
 # --- binutils ----------------------------------------------------------------
-if [ ! -x "${QNX_BIN}/${QNX_ABI}-as" ]; then
+if [[ ! -x "${QNX_BIN}/${QNX_ABI}-as" ]]; then
   rm -rf build-binutils && mkdir build-binutils && cd build-binutils
   "../${BINUTILS_SRC}/configure" "${COMMON_CONF[@]}" --enable-gold=yes CFLAGS="-pipe -O2" CXXFLAGS="-pipe -O2"
   make -j"${JOBS}" && make install
@@ -115,7 +115,7 @@ export LDFLAGS_FOR_TARGET="-Wl,--sysroot=${QNX_PREBUILT} -Wl,-rpath-link=${QNX_P
 -Wl,-rpath-link==/lib -Wl,-rpath-link==/usr/lib -lc"
 
 mkdir -p build-gcc && cd build-gcc
-[ -f Makefile ] || ../gcc-9.3.0/configure "${COMMON_CONF[@]}" \
+[[ -f Makefile ]] || ../gcc-9.3.0/configure "${COMMON_CONF[@]}" \
   --enable-languages=c,c++ --enable-libstdcxx-pch \
   --with-gxx-include-dir="${QNX_TARGET}/include/libstdc++/${GCC_VER}" \
   --with-default-libstdcxx-abi=gcc4-compatible --enable-initfini-array \

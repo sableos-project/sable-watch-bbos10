@@ -3,32 +3,44 @@ import bb.cascades 1.3
 // Active Frame.
 Container {
     background: Color.create("#111317")
-    leftPadding: 15
-    rightPadding: 15
-    topPadding: 15
-    bottomPadding: 15
+    leftPadding: ui.du(2.0)
+    rightPadding: ui.du(2.0)
+    topPadding: ui.du(2.0)
+    bottomPadding: ui.du(2.0)
 
     Label {
-        text: "SABLE WATCH"
+        text: "Sable Watch"
         textStyle.fontSize: FontSize.XSmall
-        textStyle.fontWeight: FontWeight.Bold
-        textStyle.color: Color.Cyan
+        textStyle.color: Color.create("#A6A6A6")
     }
     Label {
-        text: sable.steps + " steps"
-        textStyle.fontSize: FontSize.Large
+        text: health.steps
+        bottomMargin: 0
+        textStyle.fontSize: FontSize.XLarge
         textStyle.fontWeight: FontWeight.Bold
-        textStyle.color: Color.White
+        textStyle.color: Color.create("#FAFAFA")
     }
     Label {
-        text: (sable.heartRate > 0 ? sable.heartRate + " bpm" : "No heart rate") +
-              (sable.watchBattery >= 0 ? ", watch " + sable.watchBattery + "%" : "")
+        text: health.goalText
+        topMargin: 0
+        textStyle.fontSize: FontSize.XSmall
+        textStyle.color: Color.create("#A6A6A6")
+    }
+    ProgressBar {
+        value: health.progress
+        thickness: ui.du(1.0)
+        bottomMargin: ui.du(1.5)
+    }
+    Label {
+        text: health.heartRate
+        bottomMargin: 0
         textStyle.fontSize: FontSize.Small
-        textStyle.color: Color.LightGray
+        textStyle.color: Color.create("#FAFAFA")
     }
     Label {
-        text: sable.connected ? "Connected" : "Not connected"
-        textStyle.fontSize: FontSize.XSmall
-        textStyle.color: sable.connected ? Color.Green : Color.Gray
+        text: qsTr("Watch %1").arg(health.battery)
+        topMargin: 0
+        textStyle.fontSize: FontSize.Small
+        textStyle.color: Color.create("#FAFAFA")
     }
 }

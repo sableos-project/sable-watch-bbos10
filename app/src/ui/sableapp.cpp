@@ -12,9 +12,10 @@
 #include <bb/cascades/SceneCover>
 #include <bb/system/InvokeRequest>
 #include <bb/system/InvokeTargetReply>
-#include <cstring>
 
 #include "../ipc.hpp"
+#include "healthmodel.hpp"
+#include "trendchart.hpp"
 
 using namespace bb::cascades;
 
@@ -24,10 +25,10 @@ const int kServiceSilentMs = 8000;
 }  // namespace
 
 SableApp::SableApp(Application* app)
-    : QObject(app), m_engine(0), m_serviceRunning(false), m_ble(false), m_spp(false), m_wifi(false) {
-  std::memset(&m_summary, 0, sizeof(m_summary));
-  m_summary.watch_battery_pct = -1;
+    : QObject(app), m_engine(0), m_health(0), m_serviceRunning(false), m_ble(false), m_spp(false), m_wifi(false) {
   m_engine = sable_engine_create((QDir::homePath() + "/sable_watch.db").toUtf8().constData());
+  m_health = new HealthModel(m_engine, this);
+  readWatchName();
   m_watchMac = QSettings("aimindseye", "SableWatch").value("watch/mac").toString();
   m_detail = tr("Starting the sync service");
 
@@ -38,19 +39,37 @@ SableApp::SableApp(Application* app)
   m_hello.start();
 
   startService();
-  refreshStats();
 
+  qmlRegisterType<TrendChart>("sable", 1, 0, "TrendChart");
   QmlDocument* qml = QmlDocument::create("asset:///main.qml").parent(this);
   qml->setContextProperty("sable", this);
+  qml->setContextProperty("health", m_health);
   app->setScene(qml->createRootObject<AbstractPane>());
 
   // Active Frame on the home screen.
   QmlDocument* coverQml = QmlDocument::create("asset:///AppCover.qml").parent(this);
-  coverQml->setContextProperty("sable", this);
+  coverQml->setContextProperty("health", m_health);
   app->setCover(SceneCover::create().content(coverQml->createRootObject<Container>()));
 }
 
-SableApp::~SableApp() { sable_engine_destroy(m_engine); }
+SableApp::~SableApp() {
+  delete m_health;  // it uses the engine
+  sable_engine_destroy(m_engine);
+}
+
+QString SableApp::linkName() const {
+  // The order in which the engine picks a link.
+  if (m_wifi) return tr("Wi-Fi");
+  if (m_spp) return tr("Bluetooth");
+  if (m_ble) return tr("Bluetooth LE");
+  return QString();
+}
+
+// The service saves the name when it connects over Bluetooth.
+void SableApp::readWatchName() {
+  m_watchName = QSettings("aimindseye", "SableWatch").value("watch/name").toString();
+  if (m_watchName.isEmpty()) m_watchName = tr("Your watch");
+}
 
 void SableApp::startService() {
   m_lastHeard.start();
@@ -103,14 +122,10 @@ void SableApp::connectWatch(const QString& mac) {
 
 void SableApp::syncNow() {
   send("SYNC_NOW");
-  refreshStats();
+  m_health->refresh();
 }
 
 void SableApp::sendTestNotification() { send("TEST_NOTIF:Test alert from your BlackBerry"); }
-
-void SableApp::refreshStats() {
-  if (sable_engine_get_today_summary(m_engine, &m_summary)) emit statsChanged();
-}
 
 void SableApp::onServiceMessage() {
   while (m_ipc.hasPendingDatagrams()) {
@@ -120,7 +135,7 @@ void SableApp::onServiceMessage() {
     m_lastHeard.restart();
 
     if (msg == "HEALTH_UPDATED") {
-      refreshStats();
+      m_health->refresh();
     } else if (msg.startsWith("STATUS:")) {
       const QStringList parts = msg.split(':');
       if (parts.size() < 6) continue;
@@ -128,6 +143,7 @@ void SableApp::onServiceMessage() {
       m_ble = parts[1] == "1";
       m_spp = parts[2] == "1";
       m_wifi = parts[3] == "1";
+      readWatchName();
       m_phoneIp = parts[4];
       m_detail = msg.section(':', 5);  // may itself contain colons
       emit connectionChanged();

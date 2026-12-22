@@ -7,7 +7,7 @@ Install the newest build on both devices, then:
 1. On the watch, open **Sable Watch** and allow Bluetooth. Allow the sensors
    too if you want steps and heart rate.
 2. Tap **Make discoverable** on the watch.
-3. Open **Sable Watch** on the BlackBerry, go to **Setup** and tap
+3. Open **Sable Watch** on the BlackBerry, go to the **Watch** tab and tap
    **Connect**. It searches for the watch by its name and pairs it. If you have
    several watches, enter the address of the right one first.
 4. Confirm the code on both devices.
@@ -27,6 +27,22 @@ Bluetooth LE needs no pairing: leave both apps open and close together.
 Guest and office networks often stop devices from seeing each other. Read
 [SECURITY.md](../SECURITY.md) before you use a network you do not control.
 
+## Today and Trends
+
+**Today** shows the totals since midnight, and yesterday's for comparison. The
+heart rate is the last one the watch measured. **Trends** shows a bar for each
+day; a day without a bar has no readings.
+
+- The phone only knows what the watch sent while they were connected. Today's
+  totals catch up at the next connection. Heart rates measured in between do
+  not, so lowest, average and highest cover only what arrived.
+- `--` means that the watch did not report the figure. For all of them, allow
+  the sensors in the watch app.
+- Calories include what the body uses at rest.
+
+Set the step goal in **Settings**. Distance is in kilometres or miles as set
+on the phone, unless you choose one there.
+
 ## If it does not connect
 
 Both apps show each link and the last thing that happened to it.
@@ -34,7 +50,7 @@ Both apps show each link and the last thing that happened to it.
 | You see | It means |
 | --- | --- |
 | Phone: Sync service, Not running | The headless service did not start. Reinstall the app and restart the phone. If the row flips on and off, the system keeps stopping the service: please report it. |
-| Phone: Bluetooth stays Not connected | The watch is not paired (tap **Connect** under Setup), its name does not contain "watch" (enter its address), or its app is not running. |
+| Phone: Bluetooth stays Not connected | The watch is not paired (tap **Connect** on the **Watch** tab), its name does not contain "watch" (enter its address), or its app is not running. |
 | Watch: Bluetooth LE, Cannot advertise | Restart Bluetooth on the watch. |
 | Watch: No Wi-Fi | The watch has no saved network in range. Add one in its Wi-Fi settings. |
 | Watch: BlackBerry not found on this Wi-Fi | They are on different networks, or the network blocks devices from each other. |

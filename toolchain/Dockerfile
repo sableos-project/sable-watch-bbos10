@@ -13,14 +13,16 @@ ARG BASE_IMAGE=novelprofessor/bbndk@sha256:c1c619539c050eae5895eccb6ed5fb3c40a80
 FROM --platform=linux/amd64 ${BASE_IMAGE}
 
 USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential autoconf automake texinfo flex bison m4 git \
-      libgmp-dev libmpfr-dev libmpc-dev patch file wget ca-certificates \
+      libgmp-dev libmpfr-dev libmpc-dev patch file curl wget ca-certificates \
       ninja-build python3 \
  && rm -rf /var/lib/apt/lists/*
 
 # The engine needs CMake >= 3.16; Ubuntu 16.04 ships 3.5.
-RUN wget -q https://github.com/Kitware/CMake/releases/download/v3.28.6/cmake-3.28.6-linux-x86_64.tar.gz \
+RUN curl -sSfL --proto '=https' -O https://github.com/Kitware/CMake/releases/download/v3.28.6/cmake-3.28.6-linux-x86_64.tar.gz \
+ && echo "931e3c0d546ee03ca72bb147ccd9b49e3b6252f765f66bf21b9d165519940458  cmake-3.28.6-linux-x86_64.tar.gz" | sha256sum -c - \
  && tar xzf cmake-3.28.6-linux-x86_64.tar.gz -C /opt && rm cmake-3.28.6-linux-x86_64.tar.gz \
  && ln -s /opt/cmake-3.28.6-linux-x86_64/bin/cmake /usr/local/bin/cmake
 

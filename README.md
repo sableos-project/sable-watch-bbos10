@@ -3,6 +3,7 @@
 [![CI](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/codeql.yml)
 [![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=sableos-project_sable-watch-bbos10&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=sableos-project_sable-watch-bbos10)
+[![Release](https://img.shields.io/github/v/release/sableos-project/sable-watch-bbos10?sort=semver)](https://github.com/sableos-project/sable-watch-bbos10/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Platform: BlackBerry 10](https://img.shields.io/badge/platform-BlackBerry%2010.3-1f1f1f)](docs/toolchain-ubuntu.md)
 [![UI: Cascades / Qt 4.8](https://img.shields.io/badge/UI-Cascades%20%7C%20Qt%204.8-41cd52)](app/)
@@ -15,15 +16,19 @@ cloud account. The watch stays paired with its Android phone at the same time.
 Developed for a rooted BlackBerry Leap and a Galaxy Watch 7.
 
 > [!WARNING]
-> **Early development.** Bluetooth and Wi-Fi work between a Leap and a
-> Galaxy Watch 7. Bluetooth LE is not yet confirmed on real hardware. See [what still needs proving](docs/roadmap.md).
+> **Wi-Fi is not encrypted.** Use it only on a network you trust; see
+> [SECURITY.md](SECURITY.md). Bluetooth LE is not yet confirmed on real
+> hardware. Bluetooth and Wi-Fi work between a Leap and a Galaxy Watch 7. See
+> [what still needs proving](docs/roadmap.md).
 
-## What it does (0.2.1)
+## What it does (1.0.0)
 
 - Connects over Bluetooth, Bluetooth LE or Wi-Fi, whichever is available, and
   reconnects by itself.
-- Shows the watch's steps, heart rate and battery on the phone, in the app
-  and on its Active Frame.
+- **Today:** steps against your goal, distance, calories, floors, heart rate
+  and the watch's battery, in the app and on its Active Frame.
+- **Trends:** steps and heart rate for the last 7 or 30 days.
+- Follows the region set on the phone for units, numbers, dates and times.
 - Sends a test alert from the phone to the watch.
 - Accepts media commands on the phone (the watch has no buttons for them yet).
 
@@ -40,10 +45,21 @@ do when the devices do not connect.
 > shut down, so these packages cannot get the RDK signature that a stock
 > (unrooted) phone requires.
 
-Use the newest build of each. The two are numbered separately:
+Each [release](https://github.com/sableos-project/sable-watch-bbos10/releases)
+has three packages and `SHA256SUMS.txt`:
 
-- Phone: `blackberry-deploy -installApp -device <ip> -password <pw> SableWatch.bar`
-- Watch: `adb install SableWatchWear-debug.apk` (with wireless debugging on)
+- `SableWatch-<version>.bar`: for the phone, signed (AUTHOR).
+- `SableWatch-<version>-devmode.bar`: for the phone, unsigned, if the signed one is refused.
+- `SableWatchWear-<version>.apk`: for the watch.
+
+```bash
+blackberry-deploy -installApp -device <ip> -password <pw> SableWatch-<version>.bar
+adb install SableWatchWear-<version>.apk   # with wireless debugging on
+```
+
+Uninstall a 0.2 build or any other test build from both devices first: they
+have other signatures. This also removes the readings saved on the phone.
+How packages are signed: [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
 
 ## Build from source (Ubuntu)
 

@@ -46,13 +46,27 @@ typedef enum {
   SABLE_TRANSPORT_SPP = 3 /* Bluetooth Classic (RFCOMM) */
 } sable_transport_t;
 
+/* What the watch reported last. -1: not reported. */
 typedef struct {
-  int64_t timestamp_sec;
-  int32_t steps;
-  int32_t heart_rate_bpm;
-  int32_t sleep_minutes;
+  int64_t timestamp_sec;  /* 0: nothing received yet */
+  int32_t heart_rate_bpm; /* the last one measured today, or 0 */
+  int64_t heart_rate_sec;
   int32_t watch_battery_pct;
-} sable_health_summary_t;
+  int32_t watch_charging; /* 1, 0 or -1 */
+} sable_health_latest_t;
+
+/* One local calendar day. Totals the watch did not report are -1. */
+typedef struct {
+  int64_t start_sec; /* local midnight */
+  bool has_data;
+  int32_t steps;
+  int32_t distance_m;
+  int32_t calories_kcal;
+  int32_t floors;
+  int32_t hr_min; /* 0 in all three: no heart rate that day */
+  int32_t hr_avg;
+  int32_t hr_max;
+} sable_day_t;
 
 typedef struct sable_engine sable_engine_t;
 
@@ -99,7 +113,10 @@ uint32_t sable_discovery_reply(const uint8_t* datagram, size_t datagram_len, con
                                uint32_t out_size);
 
 /* Health Store Queries (for Cascades UI charts & Active Frame) */
-bool sable_engine_get_today_summary(sable_engine_t* engine, sable_health_summary_t* out_summary);
+bool sable_engine_get_latest(sable_engine_t* engine, sable_health_latest_t* out_latest);
+
+/* Fills out_days with the last count days, oldest first, ending today */
+bool sable_engine_get_days(sable_engine_t* engine, sable_day_t* out_days, int count);
 
 /* Returns newly allocated JSON array string of recent samples; caller must call sable_free_string() */
 char* sable_engine_export_health_json(sable_engine_t* engine, int limit);

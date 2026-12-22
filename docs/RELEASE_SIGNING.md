@@ -14,6 +14,14 @@ This asks for a new password and writes `~/.rim/author.p12`. Back the file
 up with its password: updates to an installed app must be signed with the
 same keystore.
 
+The watch app needs an Android keystore of its own:
+
+```bash
+scripts/make-watch-keystore.sh "Your Name"
+```
+
+It writes `~/.rim/sable-watch.p12`. Back this one up too.
+
 ## 2. Release
 
 1. Merge the version bump (`versionNumber` and `buildId` in
@@ -24,16 +32,18 @@ same keystore.
 
 ```bash
 git pull
+export ANDROID_HOME=~/Library/Android/sdk   # ~/Android/Sdk on Linux
 scripts/release-local.sh v1.0.1 ~/.rim/author.p12
 ```
 
-`release-local.sh` asks for the keystore password, checks out the tag
-and checks its version, cross-compiles the engine, builds
+`release-local.sh` asks for both keystore passwords, checks out the tag
+and checks its version, builds the watch app, cross-compiles the engine, builds
 both packages, signs and verifies the release package, returns to the branch
 you were on, and uploads to the release:
 
 - `SableWatch-<version>.bar`: signed (AUTHOR).
 - `SableWatch-<version>-devmode.bar`: unsigned `-devMode` build.
+- `SableWatchWear-<version>.apk`: the watch app, signed.
 - `SHA256SUMS.txt`.
 
 Local copies stay in `dist/<tag>/`. The upload needs `gh` signed in with
@@ -72,6 +82,10 @@ sha256sum -c SHA256SUMS.txt --ignore-missing
 
 ## The watch app
 
-`release-local.sh` covers the phone only. Build the watch app with
-`./gradlew assembleDebug` and attach the APK by hand. An APK built on another
-machine has another debug key, so uninstall the old one first.
+A watch accepts an update only if it is signed with the same keystore as the
+installed app. Test builds (`./gradlew assembleDebug`) are signed with a debug
+key that differs from machine to machine. Uninstall one of those before you
+install a release.
+
+On the phone, the signed package and the `-devMode` package count as different
+apps with separate data. Keep only one installed: they use the same ports.

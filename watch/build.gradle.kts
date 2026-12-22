@@ -13,21 +13,32 @@ android {
         applicationId = "io.github.aimindseye.sablewatch.wear"
         minSdk = 30 // Wear OS 3.0+ (Galaxy Watch 4/5/6/7)
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "1.0.0"
     }
 
     buildFeatures {
         compose = true
     }
 
+    // Set by scripts/release-local.sh. Without them the release APK is unsigned.
+    val releaseKeystore = providers.environmentVariable("WATCH_KEYSTORE").orNull
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.environmentVariable("WATCH_STOREPASS").get()
+                keyAlias = "sablewatch"
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            // Not minified, so it is the same code as the debug build that is tested.
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

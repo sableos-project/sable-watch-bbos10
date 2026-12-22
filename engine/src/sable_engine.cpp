@@ -156,18 +156,20 @@ void sable_engine_feed_rx(sable_engine_t* engine, sable_transport_t via, const u
 bool sable_engine_send_notification(sable_engine_t* engine, const char* app_id, const char* title, const char* body,
                                     int64_t timestamp_sec) {
   if (!engine || !app_id) return false;
-  std::unique_lock<std::mutex> lock(engine->mtx);
+  Outgoing out;
+  {
+    std::lock_guard<std::mutex> lock(engine->mtx);
 
-  if (!engine->store.isAppAllowed(app_id)) {
-    return false;  // Filtered out by user preferences
+    if (!engine->store.isAppAllowed(app_id)) {
+      return false;  // Filtered out by user preferences
+    }
+
+    const sable_transport_t target = engine->scheduler.selectBestTransport();
+    if (target == SABLE_TRANSPORT_NONE) return false;
+
+    const std::string json = sable::buildNotificationJson(app_id, title ? title : "", body ? body : "", timestamp_sec);
+    out = prepare(*engine, target, SABLE_MSG_NOTIFICATION, json);
   }
-
-  const sable_transport_t target = engine->scheduler.selectBestTransport();
-  if (target == SABLE_TRANSPORT_NONE) return false;
-
-  const std::string json = sable::buildNotificationJson(app_id, title ? title : "", body ? body : "", timestamp_sec);
-  const Outgoing out = prepare(*engine, target, SABLE_MSG_NOTIFICATION, json);
-  lock.unlock();
   return out.send();
 }
 
@@ -175,29 +177,33 @@ bool sable_engine_send_watch_config(sable_engine_t* engine, const char* city1, c
                                     const char* tz2, const char* city3, const char* tz3, const char* next_event_title,
                                     int64_t next_event_start_sec) {
   if (!engine) return false;
-  std::unique_lock<std::mutex> lock(engine->mtx);
+  Outgoing out;
+  {
+    std::lock_guard<std::mutex> lock(engine->mtx);
 
-  const sable_transport_t target = engine->scheduler.selectBestTransport();
-  if (target == SABLE_TRANSPORT_NONE) return false;
+    const sable_transport_t target = engine->scheduler.selectBestTransport();
+    if (target == SABLE_TRANSPORT_NONE) return false;
 
-  const std::string json = sable::buildWatchConfigJson(city1 ? city1 : "", tz1 ? tz1 : "", city2 ? city2 : "",
-                                                       tz2 ? tz2 : "", city3 ? city3 : "", tz3 ? tz3 : "",
-                                                       next_event_title ? next_event_title : "", next_event_start_sec);
-  const Outgoing out = prepare(*engine, target, SABLE_MSG_WATCH_CONFIG, json);
-  lock.unlock();
+    const std::string json = sable::buildWatchConfigJson(
+        city1 ? city1 : "", tz1 ? tz1 : "", city2 ? city2 : "", tz2 ? tz2 : "", city3 ? city3 : "", tz3 ? tz3 : "",
+        next_event_title ? next_event_title : "", next_event_start_sec);
+    out = prepare(*engine, target, SABLE_MSG_WATCH_CONFIG, json);
+  }
   return out.send();
 }
 
 bool sable_engine_trigger_wifi_handoff(sable_engine_t* engine) {
   if (!engine) return false;
-  std::unique_lock<std::mutex> lock(engine->mtx);
+  Outgoing out;
+  {
+    std::lock_guard<std::mutex> lock(engine->mtx);
 
-  if (!engine->scheduler.canOfferWifiHandoff()) {
-    return false;
+    if (!engine->scheduler.canOfferWifiHandoff()) {
+      return false;
+    }
+    const std::string json = sable::buildWifiHandoffJson(engine->scheduler.localIp(), SABLE_TCP_SYNC_PORT);
+    out = prepare(*engine, engine->scheduler.selectBluetoothTransport(), SABLE_MSG_WIFI_HANDOFF, json);
   }
-  const std::string json = sable::buildWifiHandoffJson(engine->scheduler.localIp(), SABLE_TCP_SYNC_PORT);
-  const Outgoing out = prepare(*engine, engine->scheduler.selectBluetoothTransport(), SABLE_MSG_WIFI_HANDOFF, json);
-  lock.unlock();
   return out.send();
 }
 
@@ -216,10 +222,16 @@ uint32_t sable_discovery_reply(const uint8_t* datagram, size_t datagram_len, con
   return static_cast<uint32_t>(reply.size());
 }
 
-bool sable_engine_get_today_summary(sable_engine_t* engine, sable_health_summary_t* out_summary) {
-  if (!engine || !out_summary) return false;
+bool sable_engine_get_latest(sable_engine_t* engine, sable_health_latest_t* out_latest) {
+  if (!engine || !out_latest) return false;
   std::lock_guard<std::mutex> lock(engine->mtx);
-  return engine->store.getTodaySummary(*out_summary);
+  return engine->store.getLatest(*out_latest);
+}
+
+bool sable_engine_get_days(sable_engine_t* engine, sable_day_t* out_days, int count) {
+  if (!engine || !out_days || count < 1) return false;
+  std::lock_guard<std::mutex> lock(engine->mtx);
+  return engine->store.getDays(out_days, count);
 }
 
 char* sable_engine_export_health_json(sable_engine_t* engine, int limit) {
