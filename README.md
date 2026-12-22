@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/sableos-project/sable-watch-bbos10/actions/workflows/codeql.yml)
+[![Quality gate](https://sonarcloud.io/api/project_badges/measure?project=sableos-project_sable-watch-bbos10&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=sableos-project_sable-watch-bbos10)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Platform: BlackBerry 10](https://img.shields.io/badge/platform-BlackBerry%2010.3-1f1f1f)](docs/toolchain-ubuntu.md)
 [![UI: Cascades / Qt 4.8](https://img.shields.io/badge/UI-Cascades%20%7C%20Qt%204.8-41cd52)](app/)

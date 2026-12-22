@@ -1,0 +1,53 @@
+name: SonarCloud
+
+# CI-based SonarQube Cloud analysis, as in the TenSeven repositories. It needs
+# the repository secret SONAR_TOKEN, and Automatic Analysis turned off under
+# Administration > Analysis Method, or the scan is refused.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze
+    # Pull requests from forks and Dependabot get no secrets.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          # Full history for blame and new-code detection.
+          fetch-depth: 0
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build gcovr
+      - name: Engine coverage
+        run: |
+          cmake -S . -B build-cov -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_C_FLAGS=--coverage -DCMAKE_CXX_FLAGS=--coverage
+          cmake --build build-cov
+          ctest --test-dir build-cov --output-on-failure
+          gcovr --root . --filter engine/ --sonarqube build-cov/coverage.xml build-cov
+      - name: Watch app coverage and lint
+        working-directory: watch
+        run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon koverXmlReportDebug lintDebug
+      - name: Run SonarQube Cloud analysis
+        uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.qualitygate.timeout=300
