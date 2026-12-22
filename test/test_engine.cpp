@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "sable_engine.h"
+#include "sqlite3.h"
 
 #define CHECK(cond)                                                           \
   do {                                                                        \
@@ -175,12 +176,99 @@ void testHealth(const std::map<std::string, Vector>& vectors) {
   CHECK(vectors.at("health").payload == json);
   sable_free_string(json);
 
-  // Today's totals: the highest step count and the latest heart rate.
-  sable_health_summary_t summary;
-  std::memset(&summary, 0, sizeof(summary));
-  CHECK(sable_engine_get_today_summary(ctx.engine, &summary));
-  CHECK(summary.watch_battery_pct == 88);
+  sable_health_latest_t latest;
+  CHECK(sable_engine_get_latest(ctx.engine, &latest));
+  CHECK(latest.timestamp_sec == 1766380000);
+  CHECK(latest.watch_battery_pct == 88);
+  CHECK(latest.watch_charging == 1);
   sable_engine_destroy(ctx.engine);
+}
+
+void feedHealth(sable_engine_t* engine, const std::string& json) {
+  // Frames come from the vectors above; build others with the same header.
+  Bytes frame = {0x53, 0x42, SABLE_MSG_HEALTH_BATCH};
+  uint32_t crc = 0xFFFFFFFFu;
+  for (char c : json) {
+    crc ^= static_cast<uint8_t>(c);
+    for (int i = 0; i < 8; ++i) crc = (crc & 1u) ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
+  }
+  for (uint32_t value : {static_cast<uint32_t>(json.size()), ~crc}) {
+    for (int shift = 24; shift >= 0; shift -= 8) frame.push_back(static_cast<uint8_t>(value >> shift));
+  }
+  frame.insert(frame.end(), json.begin(), json.end());
+  sable_engine_feed_rx(engine, SABLE_TRANSPORT_SPP, frame.data(), frame.size());
+}
+
+std::string sampleAt(int64_t ts, const std::string& fields) {
+  return "[{\"ts\":" + std::to_string(ts) + "," + fields + "}]";
+}
+
+void testDays() {
+  Context ctx;
+  open(ctx);
+  sable_health_latest_t latest;
+  CHECK(sable_engine_get_latest(ctx.engine, &latest));
+  CHECK(latest.timestamp_sec == 0 && latest.heart_rate_bpm == 0 && latest.watch_battery_pct == -1);
+
+  sable_day_t days[7];
+  CHECK(!sable_engine_get_days(ctx.engine, days, 0));
+  CHECK(sable_engine_get_days(ctx.engine, days, 7));
+  for (int i = 0; i < 7; ++i) {
+    CHECK(!days[i].has_data);
+    // 23 to 25 hours, whatever the clock change.
+    if (i > 0) CHECK(days[i].start_sec - days[i - 1].start_sec >= 23 * 3600);
+    if (i > 0) CHECK(days[i].start_sec - days[i - 1].start_sec <= 25 * 3600);
+  }
+  const int64_t today = days[6].start_sec;
+  const int64_t yesterday = days[5].start_sec;
+
+  // The last second of yesterday and the first of today are different days.
+  feedHealth(ctx.engine, sampleAt(yesterday, "\"steps\":100,\"hr\":60,\"bat\":50"));
+  feedHealth(ctx.engine, sampleAt(today - 1, "\"steps\":9000,\"hr\":0,\"dist\":7100,\"cal\":2310,\"floors\":11"));
+  feedHealth(ctx.engine, sampleAt(today, "\"steps\":9000,\"hr\":58"));
+  feedHealth(ctx.engine, sampleAt(today + 1, "\"steps\":20,\"hr\":121,\"dist\":15"));
+  // No heart rate measured: must not count as zero. Nor may zero steps, which
+  // a watch app that has just started sends.
+  feedHealth(ctx.engine, sampleAt(today + 2, "\"steps\":0,\"hr\":0,\"chg\":0"));
+
+  CHECK(sable_engine_get_days(ctx.engine, days, 7));
+  CHECK(!days[4].has_data);
+  CHECK(days[5].has_data && days[5].steps == 9000 && days[5].distance_m == 7100);
+  CHECK(days[5].calories_kcal == 2310 && days[5].floors == 11);
+  CHECK(days[5].hr_min == 60 && days[5].hr_max == 60);
+  CHECK(days[6].steps == 20 && days[6].distance_m == 15);
+  CHECK(days[6].calories_kcal == -1);  // not reported today
+  CHECK(days[6].hr_min == 58 && days[6].hr_avg == 90 && days[6].hr_max == 121);
+
+  CHECK(sable_engine_get_latest(ctx.engine, &latest));
+  CHECK(latest.timestamp_sec == today + 2);
+  CHECK(latest.heart_rate_bpm == 121 && latest.heart_rate_sec == today + 1);
+  CHECK(latest.watch_battery_pct == 50 && latest.watch_charging == 0);
+  sable_engine_destroy(ctx.engine);
+}
+
+// A database made by 0.2.x keeps its readings.
+void testMigration() {
+  const char* path = "test_migration.db";
+  std::remove(path);
+  sqlite3* db = nullptr;
+  CHECK(sqlite3_open(path, &db) == SQLITE_OK);
+  CHECK(sqlite3_exec(db,
+                     "CREATE TABLE health_samples (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp_sec INTEGER NOT "
+                     "NULL UNIQUE, steps INTEGER NOT NULL DEFAULT 0, heart_rate_bpm INTEGER NOT NULL DEFAULT 0, "
+                     "sleep_minutes INTEGER NOT NULL DEFAULT 0, watch_battery_pct INTEGER NOT NULL DEFAULT -1);"
+                     "INSERT INTO health_samples (timestamp_sec, steps) VALUES (strftime('%s','now'), 1234);",
+                     nullptr, nullptr, nullptr) == SQLITE_OK);
+  sqlite3_close(db);
+  for (int opened = 0; opened < 2; ++opened) {  // the second time there is nothing to add
+    sable_engine_t* engine = sable_engine_create(path);
+    CHECK(engine != nullptr);
+    sable_day_t day;
+    CHECK(sable_engine_get_days(engine, &day, 1));
+    CHECK(day.steps == 1234 && day.distance_m == -1);
+    sable_engine_destroy(engine);
+  }
+  std::remove(path);
 }
 
 }  // namespace
@@ -191,6 +279,8 @@ int main() {
   testSend(vectors);
   testDiscovery(vectors);
   testHealth(vectors);
+  testDays();
+  testMigration();
   std::printf("engine tests passed\n");
   return 0;
 }

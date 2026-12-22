@@ -27,12 +27,17 @@ tampering.
 | 2 | NOTIFICATION | to watch | `{"app","title","body","ts"}` |
 | 3 | NOTIF_ACTION | to phone | `{"action":"reply","app","title","text"}` |
 | 4 | MEDIA_CONTROL | to phone | Contains `play`, `pause`, `next` or `prev` |
-| 5 | HEALTH_BATCH | to phone | `[{"ts","steps","hr","sleep","bat"}]` |
+| 5 | HEALTH_BATCH | to phone | `[{"ts","steps","hr","sleep","bat","dist","cal","floors","chg"}]` |
 | 6 | WATCH_CONFIG | to watch | World clocks and the next calendar event |
 | 7 | WIFI_HANDOFF | to watch | `{"ip","port"}` |
 
-`ts` is in Unix seconds, `steps` is today's total, `sleep` is in minutes and
-`bat` in percent.
+`ts` is in Unix seconds, `sleep` in minutes and `bat` in percent. `steps`,
+`dist` (metres), `cal` (kilocalories) and `floors` are totals since midnight on
+the watch. `chg` is 1 while the watch charges, otherwise 0.
+
+A heart rate is sent once; `hr` is 0 when there is no new one. `dist`, `cal`,
+`floors` and `chg` were added in 1.0.0. They are left out when the watch does
+not know them, and either side may be older than the other.
 
 ## Links
 

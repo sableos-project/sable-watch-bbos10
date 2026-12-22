@@ -6,6 +6,33 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-22
+
+First public release. The phone and watch apps now have the same version.
+
+### Added
+
+- **Today:** steps against a goal, distance, calories, floors, heart rate
+  (last, lowest, average, highest) and the watch's battery and charging state.
+- **Trends:** steps and heart rate for the last 7 or 30 days.
+- **Settings:** the daily step goal, and kilometres or miles.
+- Units, numbers, dates and times follow the region set on the phone. Layout
+  and charts are sized from the phone's screen.
+- Icons for the app and its tabs. The Watch tab shows the watch's name.
+- `scripts/make-watch-keystore.sh`, and a signed watch app in each release.
+
+### Changed
+
+- The Watch tab now also holds what was under Setup.
+- The watch app asks which data the watch supports, so one that lacks, for
+  example, a floor counter still sends the rest.
+
+### Fixed
+
+- Shortly after midnight the watch reported yesterday's steps as today's.
+- The watch repeated its last heart rate until it measured a new one, which
+  would have distorted the averages.
+
 ## [0.2.1] - 2026-12-22
 
 Confirmed between a Leap and a Galaxy Watch 7: pairing, alerts over Bluetooth,

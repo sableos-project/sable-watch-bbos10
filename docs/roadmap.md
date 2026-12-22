@@ -16,6 +16,9 @@ These cannot be tested without both devices. Each could change the design:
    phone locked.
 4. Battery cost on both devices over a normal day.
 
+5. The Today and Trends screens on phones with other screens than the Leap's
+   (Q5, Q10, Passport).
+
 ## Next
 
 - **Authenticated Wi-Fi.** Exchange a key over Bluetooth Classic and use it on
@@ -32,4 +35,4 @@ These cannot be tested without both devices. Each could change the design:
 - Sleep, which needs Samsung or Health Connect data rather than passive
   monitoring.
 - Resend what was lost while disconnected. Health totals recover by
-  themselves; alerts do not.
+  themselves; heart rates and alerts do not.

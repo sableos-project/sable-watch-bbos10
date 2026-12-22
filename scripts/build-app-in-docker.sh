@@ -6,10 +6,10 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 IMAGE="${BBNDK_IMAGE:-novelprofessor/bbndk@sha256:c1c619539c050eae5895eccb6ed5fb3c40a808663402edada44bf1370018727e}"
 DEVMODE_FLAG="-devMode"
-[ "${SABLE_DEVMODE:-1}" = "0" ] && DEVMODE_FLAG=""
+[[ "${SABLE_DEVMODE:-1}" = "0" ]] && DEVMODE_FLAG=""
 mkdir -p "$REPO/build/bar"
 
-if [ ! -f "$REPO/app/lib/armle-v7/libsable_engine.so" ]; then
+if [[ ! -f "$REPO/app/lib/armle-v7/libsable_engine.so" ]]; then
   echo "Missing app/lib/armle-v7/libsable_engine.so: run scripts/build-engine-bb10.sh first" >&2
   exit 1
 fi

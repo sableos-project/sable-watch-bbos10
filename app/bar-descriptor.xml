@@ -2,11 +2,10 @@
 <qnx xmlns="http://www.qnx.com/schemas/application/1.0">
     <id>io.github.aimindseye.sablewatch</id>
     <name>Sable Watch</name>
-    <versionNumber>0.2.1</versionNumber>
-    <buildId>3</buildId>
+    <versionNumber>1.0.0</versionNumber>
+    <buildId>1</buildId>
     <description>Connects a Wear OS watch to a BlackBerry 10 phone</description>
     <author>aimindseye</author>
-    <authorId>gYABgNSvaLtte_snIx7wjRsOcyM</authorId>
 
     <initialWindow>
         <systemChrome>none</systemChrome>
@@ -14,6 +13,13 @@
         <autoOrients>true</autoOrients>
         <aspectRatio>portrait</aspectRatio>
     </initialWindow>
+
+    <icon>
+        <image>icon.png</image>
+        <image>icon_144.png</image>
+    </icon>
+    <asset path="assets/images/icon.png">icon.png</asset>
+    <asset path="assets/images/icon_144.png">icon_144.png</asset>
 
     <entryPointType>Qnx/Cascades</entryPointType>
     <!-- Binaries are declared here and tied to their entryPoint by entryPointId. -->

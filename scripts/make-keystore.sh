@@ -13,16 +13,16 @@ AUTHOR="${1:-Sable Watch}"
 KEYSTORE="${2:-$HOME/.rim/author.p12}"
 IMAGE="${BBNDK_IMAGE:-novelprofessor/bbndk@sha256:c1c619539c050eae5895eccb6ed5fb3c40a808663402edada44bf1370018727e}"
 
-if [ -e "$KEYSTORE" ]; then
+if [[ -e "$KEYSTORE" ]]; then
   echo "$KEYSTORE already exists; not overwriting it." >&2
   exit 1
 fi
-if [ -z "${BB10_STOREPASS:-}" ]; then
+if [[ -z "${BB10_STOREPASS:-}" ]]; then
   read -r -s -p "New keystore password: " BB10_STOREPASS
   echo
   read -r -s -p "Repeat it: " again
   echo
-  [ "$BB10_STOREPASS" = "$again" ] || { echo "Passwords differ." >&2; exit 1; }
+  [[ "$BB10_STOREPASS" = "$again" ]] || { echo "Passwords differ." >&2; exit 1; }
 fi
 export BB10_STOREPASS
 mkdir -p "$(dirname "$KEYSTORE")"

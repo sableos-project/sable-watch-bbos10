@@ -161,15 +161,26 @@ class SableBridgeService : LifecycleService() {
 
     private fun sendHealth() {
         val battery = getSystemService(BatteryManager::class.java)
-            .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val now = System.currentTimeMillis() / 1000
-        send(MsgType.HEALTH_BATCH, Messages.healthSample(now, health.steps, health.heartRate, battery))
+        val reading = health.reading()
+        val sample = Messages.HealthSample(
+            timestampSec = System.currentTimeMillis() / 1000,
+            steps = reading.steps,
+            heartRate = reading.heartRate,
+            batteryPct = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+            charging = battery.isCharging,
+            distanceMetres = reading.distanceMetres,
+            calories = reading.calories,
+            floors = reading.floors,
+        )
+        if (send(MsgType.HEALTH_BATCH, Messages.healthBatch(sample))) health.heartRateSent()
     }
 
     /** Uses the best link that is up; the same order as the phone's engine. */
-    private fun send(type: MsgType, payload: ByteArray) {
+    private fun send(type: MsgType, payload: ByteArray): Boolean {
         val frame = SableProtocol.encode(type, payload)
-        if (!wifi.send(frame) && !classic.send(frame) && !ble.send(frame)) Log.d(TAG, "$type dropped: no link")
+        val sent = wifi.send(frame) || classic.send(frame) || ble.send(frame)
+        if (!sent) Log.d(TAG, "$type dropped: no link")
+        return sent
     }
 
     override fun onDestroy() {

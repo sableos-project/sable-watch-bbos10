@@ -33,8 +33,7 @@ uint32_t computeCrc32(ByteSpan data) {
   for (uint8_t byte : data) {
     crc ^= byte;
     for (int i = 0; i < 8; ++i) {
-      const uint32_t mask = -(crc & 1u);
-      crc = (crc >> 1) ^ (0xEDB88320u & mask);
+      crc = (crc & 1u) ? (crc >> 1) ^ 0xEDB88320u : crc >> 1;
     }
   }
   return ~crc;

@@ -9,14 +9,31 @@ object Messages {
 
     data class WifiOffer(val ip: String, val port: Int)
 
-    fun healthSample(timestampSec: Long, steps: Int, heartRate: Int, batteryPct: Int): ByteArray =
+    /** The totals count from midnight. Null: not known, and left out of the message. */
+    data class HealthSample(
+        val timestampSec: Long,
+        val steps: Int?,
+        val heartRate: Int?,
+        val batteryPct: Int,
+        val charging: Boolean,
+        val distanceMetres: Int?,
+        val calories: Int?,
+        val floors: Int?,
+    )
+
+    fun healthBatch(sample: HealthSample): ByteArray =
         JSONArray().put(
             JSONObject()
-                .put("ts", timestampSec)
-                .put("steps", steps)
-                .put("hr", heartRate)
+                .put("ts", sample.timestampSec)
+                .put("steps", sample.steps ?: 0)
+                .put("hr", sample.heartRate ?: 0)
                 .put("sleep", 0) // not available from passive monitoring yet
-                .put("bat", batteryPct),
+                .put("bat", sample.batteryPct)
+                // put() drops a key whose value is null.
+                .put("dist", sample.distanceMetres)
+                .put("cal", sample.calories)
+                .put("floors", sample.floors)
+                .put("chg", if (sample.charging) 1 else 0),
         ).toString().toByteArray()
 
     fun quickReply(appId: String, title: String, text: String): ByteArray =

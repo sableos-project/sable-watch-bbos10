@@ -69,7 +69,13 @@ class SableProtocolTest {
 
     @Test
     fun writesTheKeysTheEngineReads() {
-        assertSameJson(vector("health").payload, Messages.healthSample(1766380000, 4520, 74, 88))
+        val sample = Messages.HealthSample(1766380000, 4520, 74, 88, true, 3210, 1480, 7)
+        assertSameJson(vector("health").payload, Messages.healthBatch(sample))
+        val unknown = Messages.HealthSample(1766380000, null, null, 88, false, null, null, null)
+        assertSameJson(
+            """[{"ts":1766380000,"steps":0,"hr":0,"sleep":0,"bat":88,"chg":0}]""".toByteArray(),
+            Messages.healthBatch(unknown),
+        )
         val reply = Messages.quickReply("sys.pim.messages", "Alice", "On my way")
         assertSameJson(vector("quick_reply").payload, reply)
     }

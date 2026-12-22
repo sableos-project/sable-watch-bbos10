@@ -220,7 +220,8 @@ void BleLink::retryDiscover(const char* what) {
   const int err = errno;
   // The stack reports EBUSY while it is still settling (BlackBerry's own
   // sample retries here too).
-  if ((err == EBUSY || err == EAGAIN) && ++m_discoverAttempts < kMaxDiscoverAttempts) {
+  ++m_discoverAttempts;
+  if ((err == EBUSY || err == EAGAIN) && m_discoverAttempts < kMaxDiscoverAttempts) {
     QTimer::singleShot(kRetryMs, this, SLOT(discover()));
     return;
   }

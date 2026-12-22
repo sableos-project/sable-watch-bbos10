@@ -20,7 +20,7 @@ build() {
 }
 
 mkdir -p "$REPO/app/lib/armle-v7"
-if [ -n "${BB10_QNX800:-}" ]; then
+if [[ -n "${BB10_QNX800:-}" ]]; then
   build "$BB10_QNX800" "$REPO" "$REPO/build-bb10"
 else
   docker run --rm --platform linux/amd64 -u "$(id -u):$(id -g)" -v "$REPO:/repo" "$IMAGE" \
