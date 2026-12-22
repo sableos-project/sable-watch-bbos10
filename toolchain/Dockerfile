@@ -13,6 +13,7 @@ ARG BASE_IMAGE=novelprofessor/bbndk@sha256:c1c619539c050eae5895eccb6ed5fb3c40a80
 FROM --platform=linux/amd64 ${BASE_IMAGE}
 
 USER root
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential autoconf automake texinfo flex bison m4 git \
       libgmp-dev libmpfr-dev libmpc-dev patch file curl wget ca-certificates \
