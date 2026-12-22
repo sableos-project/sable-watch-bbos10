@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned actions in .github/workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  # The watch app.
+  - package-ecosystem: gradle
+    directory: /watch
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sable Watch</string>
+    <string name="channel_status">Connection status</string>
+    <string name="channel_hub">BlackBerry alerts</string>
+    <string name="status_connected">Connected to the BlackBerry</string>
+    <string name="status_waiting">Waiting for the BlackBerry</string>
+    <string name="reply">Reply</string>
+    <string name="why_permissions">Bluetooth access is needed to reach your BlackBerry.</string>
+    <string name="allow">Allow</string>
+    <string name="allow_sensors">Allow sensors and alerts</string>
+    <string name="link_classic">Bluetooth</string>
+    <string name="link_ble">Bluetooth LE</string>
+    <string name="link_wifi">Wi-Fi</string>
+    <string name="make_discoverable">Make discoverable</string>
+    <string name="connect_wifi">Connect over Wi-Fi</string>
+    <string name="bluetooth_settings">Bluetooth settings</string>
+    <string name="use_settings">Open this in the watch\'s Settings app</string>
+</resources>

@@ -1,0 +1,70 @@
+plugins {
+    id("com.android.application") version "8.7.3"
+    id("org.jetbrains.kotlin.android") version "2.0.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
+}
+
+android {
+    namespace = "io.github.aimindseye.sablewatch.wear"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "io.github.aimindseye.sablewatch.wear"
+        minSdk = 30 // Wear OS 3.0+ (Galaxy Watch 4/5/6/7)
+        targetSdk = 35
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+
+    buildFeatures {
+        compose = true
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-service:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // Wear OS Compose
+    implementation("androidx.wear.compose:compose-material3:1.0.0-alpha29")
+    implementation("androidx.wear.compose:compose-foundation:1.4.0")
+
+    // Wear OS Health Services
+    implementation("androidx.health:health-services-client:1.1.0-alpha05")
+
+    // Return type of its calls, which it does not export.
+    implementation("com.google.guava:guava:33.3.1-android")
+
+    testImplementation("junit:junit:4.13.2")
+    // The real thing: android.jar only has stubs of org.json.
+    testImplementation("org.json:json:20240303")
+}
+
+tasks.withType<Test>().configureEach {
+    // Frames the BlackBerry engine's tests use too, so both ends stay in step.
+    val vectors = file("../test/vectors/frames.txt")
+    inputs.file(vectors)
+    systemProperty("sable.vectors", vectors.path)
+}

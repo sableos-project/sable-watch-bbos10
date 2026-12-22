@@ -1,0 +1,21 @@
+build/
+build-*/
+.cache/
+compile_commands.json
+app/arm/
+app/x86/
+app/arm-service/
+app/lib/
+*.bar
+dist/
+watch/.gradle/
+watch/.kotlin/
+watch/build/
+local.properties
+.idea/
+.vscode/
+# Signing material never belongs here.
+*.p12
+*.csk
+*.jks
+*.keystore

@@ -1,0 +1,62 @@
+name: CodeQL Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "30 4 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # C/C++: the engine. The Cascades app needs the BB10 NDK, which CI
+          # runners do not have, so it is covered by cppcheck in CI instead.
+          - language: c-cpp
+            build-mode: manual
+          # The watch app.
+          - language: java-kotlin
+            build-mode: manual
+          # GitHub Actions workflows (injection, permissions, untrusted input).
+          - language: actions
+            build-mode: none
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Install build dependencies
+        if: matrix.language == 'c-cpp'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - uses: github/codeql-action/init@0d579ffd059c29b07949a3cce3983f0780820c98
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-extended
+      - name: Build engine
+        if: matrix.language == 'c-cpp'
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+      - name: Build watch app
+        if: matrix.language == 'java-kotlin'
+        working-directory: watch
+        run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon --no-build-cache compileDebugKotlin
+      - uses: github/codeql-action/analyze@0d579ffd059c29b07949a3cce3983f0780820c98
+        with:
+          category: /language:${{ matrix.language }}
