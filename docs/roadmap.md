@@ -3,12 +3,12 @@
 ## Prove on hardware first
 
 Done: a Galaxy Watch 7 pairs with a Leap, and alerts arrive over Bluetooth
-Classic and over Wi-Fi (0.2.1).
+Classic and over Wi-Fi (0.2.1), while the watch stays connected to its Android
+phone.
 
 These cannot be tested without both devices. Each could change the design:
 
-1. The watch keeps its Android phone connected at the same time, and the
-   Bluetooth link comes back by itself after the watch was out of range.
+1. The Bluetooth link comes back by itself after the watch was out of range.
 2. BB10 connects to the random address a watch advertises. If it refuses,
    Bluetooth LE is out and Wi-Fi is the only link without pairing. Bluetooth
    LE is not tried while Bluetooth Classic is connected.

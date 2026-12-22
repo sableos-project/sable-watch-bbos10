@@ -30,7 +30,7 @@ ctest --test-dir build --output-on-failure
 ```
 
 CI also runs the engine tests with ASan/UBSan, lints scripts, the Dockerfile
-and workflows, and runs CodeQL. It cannot build the phone app, so build that
+and workflows, and runs CodeQL and SonarCloud. It cannot build the phone app, so build that
 yourself before you merge a change to `app/`.
 
 ## 3. Engine for the phone
