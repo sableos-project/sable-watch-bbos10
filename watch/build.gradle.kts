@@ -55,7 +55,7 @@ dependencies {
     implementation("androidx.health:health-services-client:1.1.0-alpha05")
 
     // Return type of its calls, which it does not export.
-    implementation("com.google.guava:guava:33.3.1-android")
+    implementation("com.google.guava:guava:33.8.0-android")
 
     testImplementation("junit:junit:4.13.2")
     // The real thing: android.jar only has stubs of org.json.
