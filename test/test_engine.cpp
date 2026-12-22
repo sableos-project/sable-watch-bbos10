@@ -154,6 +154,48 @@ void testSend(const std::map<std::string, Vector>& vectors) {
   sable_engine_destroy(ctx.engine);
 }
 
+void testWatchConfig() {
+  Context ctx;
+  open(ctx);
+  auto configure = [&ctx](const char* city, const char* event) {
+    ctx.tx.clear();
+    return sable_engine_send_watch_config(ctx.engine, city, "Europe/London", nullptr, nullptr, nullptr, nullptr, event,
+                                          1766380000);
+  };
+  CHECK(!configure("London", "Lunch"));  // no link yet
+  sable_engine_set_spp_state(ctx.engine, true);
+  CHECK(configure("London", "Lunch"));
+  CHECK(ctx.tx.size() == 1 && ctx.tx[0][2] == SABLE_MSG_WATCH_CONFIG);
+  const std::string payload(ctx.tx[0].begin() + 11, ctx.tx[0].end());
+  CHECK(payload ==
+        "{\"cities\":[{\"name\":\"London\",\"tz\":\"Europe/London\"},{\"name\":\"\",\"tz\":\"\"},"
+        "{\"name\":\"\",\"tz\":\"\"}],\"agenda\":{\"title\":\"Lunch\",\"start\":1766380000}}");
+  CHECK(configure(nullptr, nullptr));
+  sable_engine_destroy(ctx.engine);
+}
+
+// The app calls these with whatever it has, also when the database would not open.
+void testMissingArguments() {
+  sable_health_latest_t latest;
+  sable_day_t day;
+  CHECK(sable_engine_create(nullptr) == nullptr);
+  CHECK(sable_engine_create("/no/such/folder/health.db") == nullptr);
+  CHECK(!sable_engine_get_latest(nullptr, &latest));
+  CHECK(!sable_engine_get_days(nullptr, &day, 1));
+  CHECK(!sable_engine_send_notification(nullptr, "app", "title", "body", 0));
+  CHECK(!sable_engine_send_watch_config(nullptr, "", "", "", "", "", "", "", 0));
+  CHECK(!sable_engine_trigger_wifi_handoff(nullptr));
+
+  Context ctx;
+  open(ctx);
+  sable_engine_set_spp_state(ctx.engine, true);
+  CHECK(!sable_engine_get_latest(ctx.engine, nullptr));
+  CHECK(!sable_engine_get_days(ctx.engine, nullptr, 1));
+  CHECK(!sable_engine_send_notification(ctx.engine, nullptr, "title", "body", 0));
+  CHECK(sable_engine_send_notification(ctx.engine, "app", nullptr, nullptr, 0));
+  sable_engine_destroy(ctx.engine);
+}
+
 void testDiscovery(const std::map<std::string, Vector>& vectors) {
   uint8_t out[256];
   const Bytes& probe = vectors.at("probe").frame;
@@ -231,6 +273,10 @@ void testDays() {
   // a watch app that has just started sends.
   feedHealth(ctx.engine, sampleAt(today + 2, "\"steps\":0,\"hr\":0,\"chg\":0"));
 
+  // Ignored: no time, and a batch cut short.
+  feedHealth(ctx.engine, "[{\"steps\":99999}]");
+  feedHealth(ctx.engine, "[{\"ts\":");
+
   CHECK(sable_engine_get_days(ctx.engine, days, 7));
   CHECK(!days[4].has_data);
   CHECK(days[5].has_data && days[5].steps == 9000 && days[5].distance_m == 7100);
@@ -277,6 +323,8 @@ int main() {
   const std::map<std::string, Vector> vectors = loadVectors();
   testVectorsDecode(vectors);
   testSend(vectors);
+  testWatchConfig();
+  testMissingArguments();
   testDiscovery(vectors);
   testHealth(vectors);
   testDays();

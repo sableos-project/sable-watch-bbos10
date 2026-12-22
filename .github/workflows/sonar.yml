@@ -39,7 +39,8 @@ jobs:
             -DCMAKE_C_FLAGS=--coverage -DCMAKE_CXX_FLAGS=--coverage
           cmake --build build-cov
           ctest --test-dir build-cov --output-on-failure
-          gcovr --root . --filter engine/ --sonarqube build-cov/coverage.xml build-cov
+          # Without the option every call counts as a branch that may throw.
+          gcovr --root . --filter engine/ --exclude-throw-branches --sonarqube build-cov/coverage.xml build-cov
       - name: Watch app coverage and lint
         working-directory: watch
         run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew --no-daemon koverXmlReportDebug lintDebug
