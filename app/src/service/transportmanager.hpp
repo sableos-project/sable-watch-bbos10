@@ -50,6 +50,7 @@ class TransportManager : public QObject {
   void onBleState(bool connected);
   void onBleReceived(const QByteArray& bytes);
   void onSppState(bool connected);
+  void onPairing(bool active);
   void onSppReceived(const QByteArray& bytes);
   void onDetail(const QString& text);
   void onDiscoveryProbe();

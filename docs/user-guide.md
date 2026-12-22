@@ -2,16 +2,15 @@
 
 ## Connect for the first time
 
-Install the same version on both devices, then:
+Install the newest build on both devices, then:
 
 1. On the watch, open **Sable Watch** and allow Bluetooth. Allow the sensors
    too if you want steps and heart rate.
 2. Tap **Make discoverable** on the watch.
-3. On the BlackBerry, open Settings > Networks and Connections > Bluetooth and
-   pair the watch. Confirm the code on both.
-4. Open **Sable Watch** on the BlackBerry. It finds the paired watch by its
-   name. If you have several watches, enter the address of the right one under
-   **Setup** and tap **Connect**.
+3. Open **Sable Watch** on the BlackBerry, go to **Setup** and tap
+   **Connect**. It searches for the watch by its name and pairs it. If you have
+   several watches, enter the address of the right one first.
+4. Confirm the code on both devices.
 
 The watch keeps its connection to your Android phone.
 
@@ -35,7 +34,7 @@ Both apps show each link and the last thing that happened to it.
 | You see | It means |
 | --- | --- |
 | Phone: Sync service, Not running | The headless service did not start. Reinstall the app and restart the phone. If the row flips on and off, the system keeps stopping the service: please report it. |
-| Phone: Bluetooth stays Not connected | The watch is not paired, its name does not contain "watch" (enter its address), or its app is not running. |
+| Phone: Bluetooth stays Not connected | The watch is not paired (tap **Connect** under Setup), its name does not contain "watch" (enter its address), or its app is not running. |
 | Watch: Bluetooth LE, Cannot advertise | Restart Bluetooth on the watch. |
 | Watch: No Wi-Fi | The watch has no saved network in range. Add one in its Wi-Fi settings. |
 | Watch: BlackBerry not found on this Wi-Fi | They are on different networks, or the network blocks devices from each other. |

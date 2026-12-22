@@ -44,6 +44,7 @@ TransportManager::TransportManager(sable_engine_t* engine, QObject* parent)
   connect(&m_spp, SIGNAL(stateChanged(bool)), this, SLOT(onSppState(bool)));
   connect(&m_spp, SIGNAL(received(QByteArray)), this, SLOT(onSppReceived(QByteArray)));
   connect(&m_spp, SIGNAL(detail(QString)), this, SLOT(onDetail(QString)));
+  connect(&m_spp, SIGNAL(pairing(bool)), this, SLOT(onPairing(bool)));
 
   connect(&m_tcpServer, SIGNAL(newConnection()), this, SLOT(onNewTcpClient()));
   connect(&m_discovery, SIGNAL(readyRead()), this, SLOT(onDiscoveryProbe()));
@@ -64,13 +65,13 @@ TransportManager::~TransportManager() {
 void TransportManager::start(const QString& watchAddress) {
   refreshLocalIp();
   m_networkPoll.start();
-  m_spp.connectTo(watchAddress);
+  m_spp.connectTo(watchAddress, false);
   m_spp.start();
   m_ble.start();
 }
 
 void TransportManager::reconnect(const QString& watchAddress) {
-  m_spp.connectTo(watchAddress);
+  m_spp.connectTo(watchAddress, true);
   if (!m_sppConnected) m_ble.start();
   refreshLocalIp();
 }
@@ -129,6 +130,14 @@ void TransportManager::onSppState(bool connected) {
     offerWifi();
     emit linkUp();
   } else {
+    m_ble.start();
+  }
+}
+
+void TransportManager::onPairing(bool active) {
+  if (active) {
+    m_ble.stop();
+  } else if (!m_sppConnected) {
     m_ble.start();
   }
 }

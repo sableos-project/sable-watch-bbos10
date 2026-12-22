@@ -13,9 +13,30 @@
 namespace {
 const int kFirstRetryMs = 5000;
 const int kMaxRetryMs = 60000;
+
+QString errnoText(int err) { return QString("%1 (%2)").arg(QString::fromLatin1(strerror(err))).arg(err); }
+
+// The address of a device in one of the phone's lists: the wanted one, or
+// without that the first whose name contains "watch".
+QString findWatch(int list, const QString& wanted) {
+  QString found;
+  bt_remote_device_t** devices = bt_disc_retrieve_devices(list, 0);
+  if (!devices) return found;
+  for (int i = 0; devices[i] && found.isEmpty(); ++i) {
+    char name[128] = "";
+    char address[128] = "";
+    if (bt_rdev_get_address(devices[i], address) != 0) continue;
+    bt_rdev_get_friendly_name(devices[i], name, sizeof(name));
+    const bool matches = wanted.isEmpty() ? QString::fromUtf8(name).contains("watch", Qt::CaseInsensitive)
+                                          : wanted.compare(QString::fromLatin1(address), Qt::CaseInsensitive) == 0;
+    if (matches) found = QString::fromLatin1(address);
+  }
+  bt_rdev_free_array(devices);
+  return found;
+}
 }  // namespace
 
-SppLink::SppLink(QObject* parent) : QThread(parent), m_fd(-1), m_stop(false), m_retryNow(false) {}
+SppLink::SppLink(QObject* parent) : QThread(parent), m_fd(-1), m_stop(false), m_retryNow(false), m_mayPair(false) {}
 
 SppLink::~SppLink() { shutdown(); }
 
@@ -31,11 +52,12 @@ void SppLink::shutdown() {
   if (!wait(3000)) terminate();
 }
 
-void SppLink::connectTo(const QString& address) {
+void SppLink::connectTo(const QString& address, bool mayPair) {
   QMutexLocker lock(&m_mutex);
   const bool changed = address != m_address;
   m_address = address;
   m_retryNow = true;
+  if (mayPair) m_mayPair = true;
   if (changed && m_fd >= 0) {
     bt_spp_close(m_fd);
     m_fd = -1;
@@ -60,48 +82,73 @@ bool SppLink::write(const QByteArray& frame) {
   return done == frame.size();
 }
 
-QString SppLink::pairedWatch() {
-  QString found;
-  bt_remote_device_t** devices = bt_disc_retrieve_devices(BT_DISCOVERY_PREKNOWN, 0);
-  if (!devices) return found;
-  for (int i = 0; devices[i] && found.isEmpty(); ++i) {
-    char name[128] = "";
-    char address[128] = "";
-    if (bt_rdev_get_friendly_name(devices[i], name, sizeof(name)) != 0) continue;
-    if (!QString::fromUtf8(name).contains("watch", Qt::CaseInsensitive)) continue;
-    if (bt_rdev_get_address(devices[i], address) == 0) found = QString::fromLatin1(address);
+// Looks for the watch and pairs it. Blocks until the user has answered on both
+// devices. Returns its address, or nothing if that failed.
+QString SppLink::pairWatch(const QString& wanted) {
+  QString address = wanted;
+  if (address.isEmpty()) {
+    emit detail("Searching for the watch. Tap Make discoverable on it");
+    if (bt_disc_start_inquiry(BT_INQUIRY_GIAC) != 0) {
+      emit detail("Bluetooth search failed: " + errnoText(errno));
+      return QString();
+    }
+    address = findWatch(BT_DISCOVERY_CACHED, QString());
+    if (address.isEmpty()) {
+      emit detail("No watch found. Tap Make discoverable on it, then Connect here");
+      return QString();
+    }
   }
-  bt_rdev_free_array(devices);
-  return found;
+
+  bt_remote_device_t* device = bt_rdev_get_device(address.toAscii().constData());
+  if (!device) {
+    emit detail(QString("Cannot pair with %1: %2").arg(address).arg(errnoText(errno)));
+    return QString();
+  }
+  emit detail(QString("Pairing with %1. Confirm the code on both devices").arg(address));
+  const int rc = bt_rdev_pair(device);
+  const int err = errno;
+  bt_rdev_free(device);
+  if (rc != 0) {
+    emit detail(QString("Pairing with %1 failed: %2").arg(address).arg(errnoText(err)));
+    return QString();
+  }
+  emit detail("Paired with " + address);
+  return address;
 }
 
 void SppLink::run() {
   bt_spp_init();
   int retryMs = kFirstRetryMs;
   while (true) {
-    QString address;
+    QString wanted;
+    bool mayPair = false;
     {
       QMutexLocker lock(&m_mutex);
       if (m_stop) break;
       m_retryNow = false;
-      address = m_address;
+      wanted = m_address;
+      mayPair = m_mayPair;
+      m_mayPair = false;
     }
 
     int fd = -1;
     if (!bt_ldev_get_power()) {
       emit detail("Bluetooth is off on this phone");
     } else {
-      if (address.isEmpty()) address = pairedWatch();
-      if (address.isEmpty()) {
-        emit detail("No paired watch. Pair it in Settings, Bluetooth");
-      } else {
+      // Dialling a device that is not paired only gives a vague ENODATA.
+      QString address = findWatch(BT_DISCOVERY_PREKNOWN, wanted);
+      if (address.isEmpty() && mayPair) {
+        emit pairing(true);
+        address = pairWatch(wanted);
+        emit pairing(false);
+      } else if (address.isEmpty()) {
+        emit detail("The watch is not paired. Tap Connect under Setup");
+      }
+      if (!address.isEmpty()) {
         QByteArray addr = address.toAscii();
         QByteArray uuid(SABLE_SPP_SERVICE_UUID);
         fd = bt_spp_open(addr.data(), uuid.data(), false);
-        if (fd < 0) {
-          const int err = errno;
-          emit detail(QString("Bluetooth Classic to %1: %2 (%3)").arg(address).arg(strerror(err)).arg(err));
-        }
+        if (fd < 0) emit detail(QString("Bluetooth Classic to %1: %2").arg(address).arg(errnoText(errno)));
       }
     }
 

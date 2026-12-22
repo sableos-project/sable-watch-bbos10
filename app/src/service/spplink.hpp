@@ -21,7 +21,9 @@ class SppLink : public QThread {
 
   // The watch's Bluetooth address, or empty to use the paired device whose
   // name contains "watch". Also ends a pending wait and connects at once.
-  void connectTo(const QString& address);
+  // With mayPair, a watch that is not paired yet is searched for and paired
+  // once. Only for a request by the user: the watch asks to confirm a code.
+  void connectTo(const QString& address, bool mayPair);
   bool write(const QByteArray& frame);
   void shutdown();
 
@@ -29,12 +31,14 @@ class SppLink : public QThread {
   void stateChanged(bool connected);
   void received(const QByteArray& bytes);
   void detail(const QString& text);
+  // Searching and pairing need the radio to themselves.
+  void pairing(bool active);
 
  protected:
   virtual void run();
 
  private:
-  static QString pairedWatch();
+  QString pairWatch(const QString& wanted);
   void readUntilClosed(int fd);
 
   QMutex m_mutex;  // guards everything below
@@ -43,6 +47,7 @@ class SppLink : public QThread {
   int m_fd;
   bool m_stop;
   bool m_retryNow;
+  bool m_mayPair;
 };
 
 #endif

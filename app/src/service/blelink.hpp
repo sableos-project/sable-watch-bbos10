@@ -46,6 +46,7 @@ class BleLink : public QObject {
   void onServiceDisconnected(int instance, int reason);
   void onNotification(int instance, int handle, const QByteArray& value);
   void onTick();
+  void scan();
   void onConnectTimeout();
   void discover();
   void flush();
@@ -54,7 +55,7 @@ class BleLink : public QObject {
   enum State { Off, Scanning, Connecting, Discovering, Ready };
 
   bool initLibrary();
-  void scan();
+  void resetScan();
   void stopScan();
   void drop(const QString& why);
   void retryDiscover(const char* what);
@@ -62,6 +63,7 @@ class BleLink : public QObject {
   State m_state;
   bool m_libraryReady;
   bool m_scanFilterSet;
+  int m_scanFailures;
   QTimer m_tick;            // restarts scanning, e.g. after Bluetooth was off
   QTimer m_connectTimeout;  // a connection request that never answers
   QString m_address;

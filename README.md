@@ -14,11 +14,10 @@ cloud account. The watch stays paired with its Android phone at the same time.
 Developed for a rooted BlackBerry Leap and a Galaxy Watch 7.
 
 > [!WARNING]
-> **Early development.** 0.2.0 rewrites every link between the two devices.
-> It builds and its protocol tests pass, but it has not yet been confirmed on
-> real hardware. See [what still needs proving](docs/roadmap.md).
+> **Early development.** Bluetooth and Wi-Fi work between a Leap and a
+> Galaxy Watch 7. Bluetooth LE is not yet confirmed on real hardware. See [what still needs proving](docs/roadmap.md).
 
-## What it does (0.2.0)
+## What it does (0.2.1)
 
 - Connects over Bluetooth, Bluetooth LE or Wi-Fi, whichever is available, and
   reconnects by itself.
@@ -40,7 +39,7 @@ do when the devices do not connect.
 > shut down, so these packages cannot get the RDK signature that a stock
 > (unrooted) phone requires.
 
-Both halves must come from the same version:
+Use the newest build of each. The two are numbered separately:
 
 - Phone: `blackberry-deploy -installApp -device <ip> -password <pw> SableWatch.bar`
 - Watch: `adb install SableWatchWear-debug.apk` (with wireless debugging on)

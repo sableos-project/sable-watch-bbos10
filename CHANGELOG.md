@@ -6,6 +6,23 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-22
+
+Confirmed between a Leap and a Galaxy Watch 7: pairing, alerts over Bluetooth,
+and alerts, steps and battery over Wi-Fi. The watch app is unchanged and stays at 0.2.0.
+
+### Added
+
+- **Connect** on the phone finds and pairs the watch, without the phone's
+  Bluetooth settings.
+
+### Fixed
+
+- Bluetooth LE: the scan failed at start and was then refused as busy for as
+  long as the service ran. The phone now waits for the Bluetooth library,
+  and withdraws a stale scan.
+- A watch that is not paired is reported as such, instead of "No data".
+
 ## [0.2.0] - 2026-12-22
 
 First version in this repository. Compared with the 0.1.0 prototype:

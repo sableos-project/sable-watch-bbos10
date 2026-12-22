@@ -2,13 +2,16 @@
 
 ## Prove on hardware first
 
-These cannot be tested without a Leap and a Galaxy Watch. Each could change
-the design:
+Done: a Galaxy Watch 7 pairs with a Leap, and alerts arrive over Bluetooth
+Classic and over Wi-Fi (0.2.1).
 
-1. The Galaxy Watch pairs with the Leap while it stays paired with an Android
-   phone. If it refuses, Bluetooth Classic is out.
+These cannot be tested without both devices. Each could change the design:
+
+1. The watch keeps its Android phone connected at the same time, and the
+   Bluetooth link comes back by itself after the watch was out of range.
 2. BB10 connects to the random address a watch advertises. If it refuses,
-   Bluetooth LE is out and Wi-Fi is the only link without pairing.
+   Bluetooth LE is out and Wi-Fi is the only link without pairing. Bluetooth
+   LE is not tried while Bluetooth Classic is connected.
 3. The service keeps running for a day in an AUTHOR-signed package, with the
    phone locked.
 4. Battery cost on both devices over a normal day.
