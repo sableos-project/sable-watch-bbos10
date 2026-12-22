@@ -4,7 +4,7 @@
 
 Done: a Galaxy Watch 7 pairs with a Leap, and alerts arrive over Bluetooth
 Classic and over Wi-Fi (0.2.1), while the watch stays connected to its Android
-phone.
+phone. The 1.0.0 screens work on a Leap.
 
 These cannot be tested without both devices. Each could change the design:
 

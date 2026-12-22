@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Screenshots in the README and the user guide.
+
 ## [1.0.0] - 2026-12-22
 
 First public release. The phone and watch apps now have the same version.

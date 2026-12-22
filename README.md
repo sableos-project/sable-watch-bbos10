@@ -21,6 +21,13 @@ Developed for a rooted BlackBerry Leap and a Galaxy Watch 7.
 > hardware. Bluetooth and Wi-Fi work between a Leap and a Galaxy Watch 7. See
 > [what still needs proving](docs/roadmap.md).
 
+<p align="center">
+  <img src="docs/screenshots/today.png" width="170" alt="Today: steps, distance, calories, floors, battery and heart rate">
+  <img src="docs/screenshots/trends-7-days.png" width="170" alt="Trends: steps and heart rate for 7 days">
+  <img src="docs/screenshots/watch.png" width="170" alt="Watch: the links to the watch">
+  <img src="docs/screenshots/active-frame.png" width="170" alt="Active Frame on the home screen">
+</p>
+
 ## What it does (1.0.0)
 
 - Connects over Bluetooth, Bluetooth LE or Wi-Fi, whichever is available, and
