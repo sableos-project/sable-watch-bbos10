@@ -98,7 +98,7 @@ class HealthModel : public QObject {
  private:
   const sable_day_t& today() const { return m_days[m_days.size() - 1]; }
   const sable_day_t& yesterday() const { return m_days[m_days.size() - 2]; }
-  const sable_day_t* trendBegin() const { return m_days.constEnd() - m_trendDays; }
+  const sable_day_t* trendBegin() const { return &m_days.at(m_days.size() - m_trendDays); }
   QString number(int value) const;  // "--" if negative
   QString rate(int bpm) const;      // "--" if 0
   QString before(const QString& value) const;
