@@ -14,6 +14,13 @@ Install the newest build on both devices, then:
 
 The watch keeps its connection to your Android phone.
 
+<table>
+<tr>
+  <td align="center"><img src="screenshots/watch.png" width="180" alt="The Watch tab"><br><sub>The Watch tab</sub></td>
+  <td align="center"><img src="screenshots/active-frame.png" width="180" alt="Minimised on the home screen"><br><sub>Minimised on the home screen</sub></td>
+</tr>
+</table>
+
 If the watch does not appear or refuses to pair, use Bluetooth LE or Wi-Fi.
 Bluetooth LE needs no pairing: leave both apps open and close together.
 
@@ -32,6 +39,15 @@ Guest and office networks often stop devices from seeing each other. Read
 **Today** shows the totals since midnight, and yesterday's for comparison. The
 heart rate is the last one the watch measured. **Trends** shows a bar for each
 day; a day without a bar has no readings.
+
+<table>
+<tr>
+  <td align="center"><img src="screenshots/today.png" width="180" alt="Today"><br><sub>Today</sub></td>
+  <td align="center"><img src="screenshots/trends-7-days.png" width="180" alt="Trends, 7 days"><br><sub>Trends, 7 days</sub></td>
+  <td align="center"><img src="screenshots/trends-30-days.png" width="180" alt="Trends, 30 days"><br><sub>Trends, 30 days</sub></td>
+  <td align="center"><img src="screenshots/settings.png" width="180" alt="Settings"><br><sub>Settings</sub></td>
+</tr>
+</table>
 
 - The phone only knows what the watch sent while they were connected. Today's
   totals catch up at the next connection. Heart rates measured in between do
