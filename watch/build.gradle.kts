@@ -71,7 +71,7 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     // The real thing: android.jar only has stubs of org.json.
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
 }
 
 tasks.withType<Test>().configureEach {
